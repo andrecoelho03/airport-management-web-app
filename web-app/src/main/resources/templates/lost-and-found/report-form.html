@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="en">
+<head th:replace="~{layout :: head('Report Missing Item')}"></head>
+<body>
+<div th:replace="~{layout :: navbar}"></div>
+
+<div class="page-header">
+  <div class="container">
+    <nav aria-label="breadcrumb" class="breadcrumb">
+      <ol class="breadcrumb mb-0">
+        <li class="breadcrumb-item"><a th:href="@{/}">Home</a></li>
+        <li class="breadcrumb-item"><a th:href="@{/web/lost-and-found}">Lost &amp; Found</a></li>
+        <li class="breadcrumb-item active">New Report</li>
+      </ol>
+    </nav>
+    <h1>
+      <span class="page-title-icon bg-warning bg-opacity-10 text-warning"><i class="bi bi-search-heart"></i></span>
+      Report Missing Item
+    </h1>
+  </div>
+</div>
+
+<div class="container pb-5">
+  <div th:replace="~{layout :: alerts}"></div>
+  <div class="row justify-content-center">
+    <div class="col-md-6">
+
+      <!-- No baggage claims available -->
+      <div th:if="${#lists.isEmpty(claims)}" class="alert alert-warning d-flex align-items-center gap-2">
+        <i class="bi bi-exclamation-triangle-fill"></i>
+        You have no baggage claims on file. A baggage claim must exist before you can report a missing item.
+      </div>
+
+      <div class="card" th:if="${!#lists.isEmpty(claims)}">
+        <div class="card-header">New Lost &amp; Found Report</div>
+        <div class="card-body">
+          <form th:action="@{/web/lost-and-found}" method="post" th:object="${form}">
+            <div class="mb-3">
+              <label class="form-label">Flight / Baggage Claim</label>
+              <select class="form-select" th:field="*{baggageClaimId}" required>
+                <option value="">Select a baggage claim...</option>
+                <option th:each="c : ${claims}"
+                        th:value="${c.id}"
+                        th:text="'Claim #' + ${c.id} + ' — Flight ' + ${c.flightId} + ' (Booking ' + ${c.bookingId} + ')'">
+                </option>
+              </select>
+              <div class="form-text">Select the flight for which you want to report a missing item.</div>
+            </div>
+            <div class="mb-3">
+              <label class="form-label">Description</label>
+              <textarea class="form-control" th:field="*{description}" rows="4"
+                        placeholder="Describe the missing item (colour, brand, contents...)" required></textarea>
+            </div>
+            <div class="d-flex gap-2">
+              <button type="submit" class="btn btn-primary">Submit Report</button>
+              <a th:href="@{/web/lost-and-found}" class="btn btn-outline-secondary">Cancel</a>
+            </div>
+          </form>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</div>
+<div th:replace="~{layout :: scripts}"></div>
+</body>
+</html>

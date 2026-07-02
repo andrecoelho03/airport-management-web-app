@@ -1,0 +1,45 @@
+.ams-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: .4rem;
+    padding: .6rem 1rem;
+    font-size: .95rem;
+    font-weight: 500;
+    border: none;
+    border-radius: 8px;
+    cursor: pointer;
+    transition: background .15s ease, transform .05s ease;
+}
+
+.ams-btn:active {
+    transform: translateY(1px);
+}
+
+.ams-btn--full {
+    width: 100%;
+}
+
+.ams-btn--primary {
+    background: #2563eb;
+    color: #fff;
+}
+
+.ams-btn--primary:hover {
+    background: #1d4ed8;
+}
+
+.ams-btn--github {
+    background: #24292f;
+    color: #fff;
+    font-size: .9rem;
+}
+
+.ams-btn--github:hover {
+    background: #1b1f24;
+}
+
+.ams-btn:disabled {
+    opacity: .6;
+    cursor: not-allowed;
+}

@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="en">
+<head th:replace="~{layout :: head('Booking Detail')}"></head>
+<body>
+<nav th:replace="~{layout :: navbar}"></nav>
+
+<div class="page-header">
+  <div class="container">
+    <nav aria-label="breadcrumb">
+      <ol class="breadcrumb mb-2">
+        <li class="breadcrumb-item"><a th:href="@{/web/bookings}"><i class="bi bi-ticket-perforated me-1"></i>Bookings</a></li>
+        <li class="breadcrumb-item active" th:text="${booking?.bookingReference} ?: 'Detail'">ABC123</li>
+      </ol>
+    </nav>
+    <h1>
+      <span class="page-title-icon" style="background:#dcfce7;">
+        <i class="bi bi-ticket-perforated" style="color:#16a34a;"></i>
+      </span>
+      Booking <span th:text="${booking?.bookingReference}">ABC123</span>
+    </h1>
+  </div>
+</div>
+
+<div class="container pb-5" style="max-width:760px;">
+  <div th:replace="~{layout :: alerts}"></div>
+
+  <div th:if="${booking != null}">
+
+    <!-- Booking summary -->
+    <div class="card mb-3">
+      <div class="card-header d-flex justify-content-between align-items-center">
+        <span><i class="bi bi-info-circle me-1"></i> Summary</span>
+        <span th:classappend="'badge-' + ${#strings.toLowerCase(booking.status)}" class="badge-status">
+          <i class="bi bi-circle-fill" style="font-size:.45rem;"></i>
+          <span th:text="${booking.status}">CONFIRMED</span>
+        </span>
+      </div>
+      <div class="card-body p-4">
+        <div class="row g-3">
+          <div class="col-6 col-md-3">
+            <div class="form-section-title mt-0">Reference</div>
+            <div style="font-weight:700;" th:text="${booking.bookingReference}">ABC123</div>
+          </div>
+          <div class="col-6 col-md-3">
+            <div class="form-section-title mt-0">Flight</div>
+            <div>
+              <a th:href="@{/web/flights/{id}(id=${booking.flightId})}" th:text="'#' + ${booking.flightId}">#1</a>
+            </div>
+          </div>
+          <div class="col-6 col-md-3">
+            <div class="form-section-title mt-0">Passenger ID</div>
+            <div th:text="${booking.passengerId}">1</div>
+          </div>
+          <div class="col-6 col-md-3">
+            <div class="form-section-title mt-0">Tickets</div>
+            <div><span class="badge bg-secondary" th:text="${#lists.size(booking.tickets)}">0</span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Tickets -->
+    <div class="card mb-3">
+      <div class="card-header d-flex justify-content-between align-items-center">
+        <span><i class="bi bi-person-lines-fill me-1"></i> Passengers / Tickets</span>
+        <a th:if="${booking.status != 'CANCELLED' and
+                   (#lists.contains(currentRoles,'ROLE_PASSENGER') or
+                    #lists.contains(currentRoles,'ROLE_AIRPORT_ADMIN'))}"
+           th:href="@{/web/bookings/{id}/tickets/new(id=${booking.id})}"
+           class="btn btn-sm btn-outline-primary">
+          <i class="bi bi-person-plus me-1"></i>Add Passenger
+        </a>
+      </div>
+      <div class="card-body p-0">
+        <div th:if="${#lists.isEmpty(booking.tickets)}"
+             class="text-center text-muted py-4" style="font-size:.875rem;">
+          No tickets yet.
+        </div>
+        <table th:if="${not #lists.isEmpty(booking.tickets)}" class="table table-hover mb-0">
+          <thead>
+            <tr>
+              <th>Ticket ID</th>
+              <th>Passenger ID</th>
+              <th>Class</th>
+              <th>Seat</th>
+              <th>Price</th>
+              <th th:if="${#lists.contains(currentRoles,'ROLE_CHECKIN_AGENT')}"></th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr th:each="t : ${booking.tickets}">
+              <td><code th:text="'#' + ${t.id}">#1</code></td>
+              <td th:text="${t.passengerId}">1</td>
+              <td th:text="${t.travelClass}">ECONOMY</td>
+              <td>
+                <span th:if="${t.seat != null}" th:text="${t.seat}">14B</span>
+                <span th:if="${t.seat == null}" class="text-muted" style="font-size:.8rem;">Not assigned</span>
+              </td>
+                <td>
+                    <span th:if="${t.price != null}">€<span th:text="${#numbers.formatDecimal(t.price,1,2)}">99.00</span></span>
+                    <span th:if="${t.price == null}" class="text-muted" style="font-size:.8rem;">Not set</span>
+                </td>
+              <td th:if="${#lists.contains(currentRoles,'ROLE_CHECKIN_AGENT')}" class="text-end">
+                <a th:href="@{/web/bookings/{id}/tickets/{tid}/edit(id=${booking.id},tid=${t.id})}"
+                   class="btn btn-sm btn-outline-secondary">
+                  <i class="bi bi-pencil me-1"></i>Check-in
+                </a>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- Actions -->
+    <div class="d-flex gap-2 flex-wrap">
+      <a th:href="@{/web/bookings}" class="btn btn-outline-secondary btn-sm">
+        <i class="bi bi-arrow-left me-1"></i>Back
+      </a>
+
+      <!-- Cancel button — só aparece se não estiver já cancelado e o user tiver permissão -->
+      <button th:if="${booking.status != 'CANCELLED' and
+                      (#lists.contains(currentRoles,'ROLE_PASSENGER') or
+                       #lists.contains(currentRoles,'ROLE_AIRPORT_ADMIN'))}"
+              type="button"
+              class="btn btn-sm btn-outline-danger"
+              data-bs-toggle="modal"
+              data-bs-target="#cancelModal">
+        <i class="bi bi-x-circle me-1"></i>Cancel Booking
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- ── Modal de confirmação de cancelamento ─────────────────── -->
+<div class="modal fade" id="cancelModal" tabindex="-1" aria-labelledby="cancelModalLabel" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content" style="border-radius:14px;overflow:hidden;border:none;box-shadow:0 20px 60px rgba(0,0,0,.2);">
+
+      <div class="modal-header border-0 pb-0">
+        <div class="d-flex align-items-center gap-3">
+          <div style="width:44px;height:44px;border-radius:50%;background:#fee2e2;display:flex;align-items:center;justify-content:center;flex-shrink:0;">
+            <i class="bi bi-exclamation-triangle-fill" style="color:#dc2626;"></i>
+          </div>
+          <h5 class="modal-title fw-bold mb-0" id="cancelModalLabel">Cancel Booking?</h5>
+        </div>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+      </div>
+
+      <div class="modal-body pt-3 pb-0" style="color:#475569;">
+        You are about to cancel booking
+        <strong th:text="${booking?.bookingReference}">ABC123</strong>
+        (Flight #<span th:text="${booking?.flightId}">1</span>).
+        <br/>
+        <span style="font-size:.85rem;">This action cannot be undone.</span>
+      </div>
+
+      <div class="modal-footer border-0 pt-3">
+        <button type="button" class="btn btn-outline-secondary btn-sm" data-bs-dismiss="modal">
+          Go Back
+        </button>
+        <form th:action="@{/web/bookings/{id}/cancel(id=${booking?.id})}" method="post" class="mb-0">
+          <button type="submit" class="btn btn-danger btn-sm">
+            <i class="bi bi-x-circle me-1"></i>Yes, Cancel Booking
+          </button>
+        </form>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<div th:replace="~{layout :: scripts}"></div>
+</body>
+</html>

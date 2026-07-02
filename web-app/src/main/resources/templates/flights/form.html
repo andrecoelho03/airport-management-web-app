@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="en">
+<head th:replace="~{layout :: head('New Flight')}"></head>
+<body>
+<nav th:replace="~{layout :: navbar}"></nav>
+
+<div class="page-header">
+  <div class="container">
+    <nav aria-label="breadcrumb">
+      <ol class="breadcrumb mb-2">
+        <li class="breadcrumb-item"><a th:href="@{/web/flights}"><i class="bi bi-airplane me-1"></i>Flights</a></li>
+        <li class="breadcrumb-item active">New Flight</li>
+      </ol>
+    </nav>
+    <h1>
+      <span class="page-title-icon" style="background:#dbeafe;">
+        <i class="bi bi-plus-lg" style="color:#2563eb;"></i>
+      </span>
+      Create New Flight
+    </h1>
+  </div>
+</div>
+
+<div class="container pb-5" style="max-width:700px;">
+  <div th:replace="~{layout :: alerts}"></div>
+
+  <div class="card">
+    <div class="card-header"><i class="bi bi-airplane me-1"></i> Flight Details</div>
+    <div class="card-body p-4">
+
+      <div th:object="${flightForm}">
+        <div th:if="${#fields.hasGlobalErrors()}" class="alert alert-danger d-flex gap-2 mb-3">
+          <i class="bi bi-exclamation-circle-fill"></i>
+          <div><p th:each="err : ${#fields.globalErrors()}" th:text="${err}" class="mb-0"></p></div>
+        </div>
+      </div>
+
+      <form th:action="@{/web/flights}" th:object="${flightForm}" method="post" novalidate>
+
+        <p class="form-section-title mt-0">Basic Info</p>
+        <div class="row g-3">
+          <div class="col-md-4">
+            <label class="form-label">Flight Number *</label>
+            <input type="text" class="form-control"
+                   th:classappend="${#fields.hasErrors('flightNumber')} ? 'is-invalid'"
+                   th:field="*{flightNumber}" placeholder="e.g. TP001"/>
+            <div class="invalid-feedback" th:errors="*{flightNumber}" th:if="${#fields.hasErrors('flightNumber')}"></div>
+          </div>
+          <div class="col-md-4">
+            <label class="form-label">Origin *</label>
+            <input type="text" class="form-control"
+                   th:classappend="${#fields.hasErrors('origin')} ? 'is-invalid'"
+                   th:field="*{origin}" placeholder="e.g. LIS" style="text-transform:uppercase;"/>
+            <div class="invalid-feedback" th:errors="*{origin}" th:if="${#fields.hasErrors('origin')}"></div>
+          </div>
+          <div class="col-md-4">
+            <label class="form-label">Destination *</label>
+            <input type="text" class="form-control"
+                   th:classappend="${#fields.hasErrors('destination')} ? 'is-invalid'"
+                   th:field="*{destination}" placeholder="e.g. OPO" style="text-transform:uppercase;"/>
+            <div class="invalid-feedback" th:errors="*{destination}" th:if="${#fields.hasErrors('destination')}"></div>
+          </div>
+          <div class="col-md-6">
+            <label class="form-label">Route *</label>
+            <input type="text" class="form-control"
+                   th:classappend="${#fields.hasErrors('route')} ? 'is-invalid'"
+                   th:field="*{route}" placeholder="e.g. LIS-OPO" style="text-transform:uppercase;"/>
+            <div class="invalid-feedback" th:errors="*{route}" th:if="${#fields.hasErrors('route')}"></div>
+          </div>
+          <div class="col-md-3">
+            <label class="form-label">Airline ID *</label>
+            <input type="number" class="form-control"
+                   th:classappend="${#fields.hasErrors('airlineId')} ? 'is-invalid'"
+                   th:field="*{airlineId}" min="1"/>
+            <div class="invalid-feedback" th:errors="*{airlineId}" th:if="${#fields.hasErrors('airlineId')}"></div>
+          </div>
+          <div class="col-md-3">
+            <label class="form-label">Aircraft Type ID *</label>
+            <input type="number" class="form-control"
+                   th:classappend="${#fields.hasErrors('aircraftTypeId')} ? 'is-invalid'"
+                   th:field="*{aircraftTypeId}" min="1"/>
+            <div class="invalid-feedback" th:errors="*{aircraftTypeId}" th:if="${#fields.hasErrors('aircraftTypeId')}"></div>
+          </div>
+        </div>
+
+        <p class="form-section-title">Schedule</p>
+        <div class="row g-3">
+          <div class="col-md-3">
+            <label class="form-label">Departure *</label>
+            <input type="datetime-local" class="form-control"
+                   th:classappend="${#fields.hasErrors('scheduleDeparture')} ? 'is-invalid'"
+                   th:field="*{scheduleDeparture}"/>
+            <div class="invalid-feedback" th:errors="*{scheduleDeparture}" th:if="${#fields.hasErrors('scheduleDeparture')}"></div>
+          </div>
+          <div class="col-md-3">
+            <label class="form-label">Arrival *</label>
+            <input type="datetime-local" class="form-control"
+                   th:classappend="${#fields.hasErrors('scheduleArrival')} ? 'is-invalid'"
+                   th:field="*{scheduleArrival}"/>
+            <div class="invalid-feedback" th:errors="*{scheduleArrival}" th:if="${#fields.hasErrors('scheduleArrival')}"></div>
+          </div>
+          <div class="col-md-3">
+            <label class="form-label">Operation Days</label>
+            <input type="number" class="form-control"
+                   th:classappend="${#fields.hasErrors('operationDays')} ? 'is-invalid'"
+                   th:field="*{operationDays}" min="0" value="0"/>
+            <div class="invalid-feedback" th:errors="*{operationDays}" th:if="${#fields.hasErrors('operationDays')}"></div>
+          </div>
+        </div>
+
+        <div class="d-flex gap-2 mt-4 pt-3 border-top">
+          <button type="submit" class="btn btn-primary">
+            <i class="bi bi-check-lg me-1"></i>Create Flight
+          </button>
+          <a th:href="@{/web/flights}" class="btn btn-outline-secondary">Cancel</a>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+
+<div th:replace="~{layout :: scripts}"></div>
+</body>
+</html>

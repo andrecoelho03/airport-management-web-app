@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="en">
+<head th:replace="~{layout :: head('Add Passenger')}"></head>
+<body>
+<nav th:replace="~{layout :: navbar}"></nav>
+
+<div class="page-header">
+    <div class="container">
+        <nav aria-label="breadcrumb">
+            <ol class="breadcrumb mb-2">
+                <li class="breadcrumb-item"><a th:href="@{/web/bookings}"><i class="bi bi-ticket-perforated me-1"></i>Bookings</a></li>
+                <li class="breadcrumb-item" th:if="${booking != null}">
+                    <a th:href="@{/web/bookings/{id}(id=${booking.id})}" th:text="${booking.bookingReference}">REF</a>
+                </li>
+                <li class="breadcrumb-item active">Add Passenger</li>
+            </ol>
+        </nav>
+        <h1>
+            <span class="page-title-icon" style="background:#f3e8ff;">
+                <i class="bi bi-person-plus" style="color:#9333ea;"></i>
+            </span>
+            Add Passenger to Booking
+        </h1>
+    </div>
+</div>
+
+<div class="container pb-5" style="max-width:560px;">
+    <div th:replace="~{layout :: alerts}"></div>
+
+    <!-- Context info -->
+    <div th:if="${booking != null}"
+         style="background:#fff;border:1px solid #e2e8f0;border-radius:12px;padding:1rem 1.25rem;margin-bottom:1.25rem;box-shadow:var(--card-shadow);">
+        <div class="d-flex align-items-center gap-3">
+            <div style="width:44px;height:44px;border-radius:10px;background:#dcfce7;display:flex;align-items:center;justify-content:center;">
+                <i class="bi bi-ticket-perforated" style="color:#16a34a;font-size:1.1rem;"></i>
+            </div>
+            <div>
+                <div style="font-weight:700;color:#0f172a;">
+                    Booking <code th:text="${booking.bookingReference}">ABC123</code>
+                </div>
+                <div style="font-size:.8rem;color:#64748b;">
+                    <span th:text="${#lists.size(booking.tickets)}">0</span> passenger(s) so far
+                    · Flight #<span th:text="${booking.flightId}">1</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="card">
+        <div class="card-header"><i class="bi bi-person-plus me-1"></i> Add Passenger(s)</div>
+        <div class="card-body p-4">
+
+            <div th:object="${addTicketsForm}">
+                <div th:if="${#fields.hasGlobalErrors()}" class="alert alert-danger d-flex gap-2 mb-3">
+                    <i class="bi bi-exclamation-circle-fill"></i>
+                    <div><p th:each="err : ${#fields.globalErrors()}" th:text="${err}" class="mb-0"></p></div>
+                </div>
+            </div>
+
+            <form th:action="@{/web/bookings/{id}/tickets(id=${booking?.id})}"
+                  th:object="${addTicketsForm}"
+                  method="post" novalidate>
+
+                <div id="tickets-container">
+                    <div th:each="ticket, stat : *{tickets}" class="ticket-row pb-3 mb-3 border-bottom">
+                        <div class="d-flex justify-content-between align-items-center mb-2">
+                            <p class="form-section-title mb-0" th:text="'Passenger #' + (${stat.index} + 1)">Passenger #1</p>
+                            <button type="button" class="btn btn-sm btn-link text-danger p-0 remove-ticket-btn" style="display:none;" onclick="removeTicketRow(this)">
+                                <i class="bi bi-trash"></i> Remove
+                            </button>
+                        </div>
+                        
+                        <div class="row g-3">
+                            <div class="col-md-6">
+                                <label class="form-label">Passenger ID *</label>
+                                <div class="input-group">
+                                    <span class="input-group-text"><i class="bi bi-person text-muted"></i></span>
+                                    <input type="number" class="form-control passenger-id-input"
+                                           th:classappend="${#fields.hasErrors('tickets[' + stat.index + '].passengerId')} ? 'is-invalid'"
+                                           th:field="*{tickets[__${stat.index}__].passengerId}" min="1"/>
+                                </div>
+                                <div class="invalid-feedback d-block" th:errors="*{tickets[__${stat.index}__].passengerId}"></div>
+                            </div>
+
+                            <div class="col-md-6">
+                                <label class="form-label">Travel Class *</label>
+                                <select class="form-select travel-class-input"
+                                        th:classappend="${#fields.hasErrors('tickets[' + stat.index + '].travelClass')} ? 'is-invalid'"
+                                        th:field="*{tickets[__${stat.index}__].travelClass}">
+                                    <option value="">-- Select --</option>
+                                    <option value="ECONOMY">Economy</option>
+                                    <option value="BUSINESS">Business</option>
+                                    <option value="FIRST">First</option>
+                                </select>
+                                <div class="invalid-feedback" th:errors="*{tickets[__${stat.index}__].travelClass}"></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="mb-4">
+                    <button type="button" class="btn btn-sm btn-outline-primary" onclick="addTicketRow()">
+                        <i class="bi bi-plus-circle me-1"></i>Add Another Passenger
+                    </button>
+                </div>
+
+                <div class="d-flex gap-2 pt-3 border-top">
+                    <button type="submit" class="btn btn-success">
+                        <i class="bi bi-check-lg me-1"></i>Save Passengers
+                    </button>
+                    <a th:href="@{/web/bookings/{id}(id=${booking?.id})}" class="btn btn-outline-secondary">Cancel</a>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<div th:replace="~{layout :: scripts}"></div>
+<script>
+    let ticketCount = document.querySelectorAll('.ticket-row').length;
+
+    function updateRemoveButtons() {
+        const rows = document.querySelectorAll('.ticket-row');
+        const btns = document.querySelectorAll('.remove-ticket-btn');
+        if (rows.length > 1) {
+            btns.forEach(btn => btn.style.display = 'block');
+        } else {
+            btns.forEach(btn => btn.style.display = 'none');
+        }
+    }
+
+    function addTicketRow() {
+        const container = document.getElementById('tickets-container');
+        const index = ticketCount++;
+        
+        const newRow = document.createElement('div');
+        newRow.className = 'ticket-row pb-3 mb-3 border-bottom';
+        newRow.innerHTML = `
+            <div class="d-flex justify-content-between align-items-center mb-2">
+                <p class="form-section-title mb-0">Passenger #${index + 1}</p>
+                <button type="button" class="btn btn-sm btn-link text-danger p-0 remove-ticket-btn" onclick="removeTicketRow(this)">
+                    <i class="bi bi-trash"></i> Remove
+                </button>
+            </div>
+            <div class="row g-3">
+                <div class="col-md-6">
+                    <label class="form-label">Passenger ID *</label>
+                    <div class="input-group">
+                        <span class="input-group-text"><i class="bi bi-person text-muted"></i></span>
+                        <input type="number" class="form-control" name="tickets[${index}].passengerId" min="1" value=""/>
+                    </div>
+                </div>
+                <div class="col-md-6">
+                    <label class="form-label">Travel Class *</label>
+                    <select class="form-select" name="tickets[${index}].travelClass">
+                        <option value="">-- Select --</option>
+                        <option value="ECONOMY">Economy</option>
+                        <option value="BUSINESS">Business</option>
+                        <option value="FIRST">First</option>
+                    </select>
+                </div>
+            </div>
+        `;
+        
+        container.appendChild(newRow);
+        updateRemoveButtons();
+    }
+
+    function removeTicketRow(button) {
+        const row = button.closest('.ticket-row');
+        row.remove();
+        
+        const rows = document.querySelectorAll('.ticket-row');
+        rows.forEach((row, i) => {
+            row.querySelector('.form-section-title').textContent = 'Passenger #' + (i + 1);
+            row.querySelector('input[type="number"]').name = 'tickets[' + i + '].passengerId';
+            row.querySelector('select').name = 'tickets[' + i + '].travelClass';
+        });
+        
+        ticketCount = rows.length;
+        updateRemoveButtons();
+    }
+
+    updateRemoveButtons();
+</script>
+</body>
+</html>

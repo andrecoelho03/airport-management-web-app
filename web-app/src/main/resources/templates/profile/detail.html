@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="en">
+<head th:replace="~{layout :: head('My Profile')}"></head>
+<body>
+<nav th:replace="~{layout :: navbar}"></nav>
+
+<div class="page-header">
+  <div class="container">
+    <h1>
+      <span class="page-title-icon" style="background:#ede9fe;">
+        <i class="bi bi-person-badge" style="color:#7c3aed;"></i>
+      </span>
+      My Profile
+    </h1>
+  </div>
+</div>
+
+<div class="container pb-5" style="max-width:680px;">
+  <!-- Alerts -->
+  <div th:if="${param.success != null}" class="alert alert-success d-flex align-items-center gap-2 mb-3">
+    <i class="bi bi-check-circle-fill"></i>
+    <span th:text="${param.success[0]}">Success</span>
+  </div>
+  <div th:replace="~{layout :: alerts}"></div>
+
+  <div th:if="${passenger != null}">
+    <!-- Profile card -->
+    <div class="card mb-3">
+      <div class="card-header"><i class="bi bi-person-circle me-1"></i> Personal Info</div>
+      <div class="card-body p-4">
+        <div class="row g-3">
+          <div class="col-md-2">
+            <div class="form-section-title mt-0">ID</div>
+            <div style="font-weight:700;" th:text="'#' + ${passenger.id}">#1</div>
+          </div>
+          <div class="col-md-5">
+            <div class="form-section-title mt-0">Name</div>
+            <div th:text="${passenger.name != null ? passenger.name : '—'}">Name</div>
+          </div>
+          <div class="col-md-5">
+            <div class="form-section-title mt-0">Email</div>
+            <div th:text="${passenger.email} ?: '—'">email@example.com</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Travel documents -->
+    <div class="card mb-3">
+      <div class="card-header d-flex justify-content-between align-items-center">
+        <span><i class="bi bi-credit-card me-1"></i> Travel Documents</span>
+        <a th:href="@{/web/profile/travel-documents/new}" class="btn btn-sm btn-primary">
+          <i class="bi bi-plus-lg me-1"></i>Add Document
+        </a>
+      </div>
+      <div class="card-body p-0">
+        <div th:if="${#lists.isEmpty(passenger.travelDocuments)}"
+             class="text-center text-muted py-4" style="font-size:.875rem;">
+          No travel documents registered yet. Add your passport or ID card above.
+        </div>
+        <table th:if="${not #lists.isEmpty(passenger.travelDocuments)}"
+               class="table table-hover mb-0">
+          <thead>
+            <tr>
+              <th>Type</th>
+              <th>Document Number</th>
+              <th>Issue Country</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr th:each="doc : ${passenger.travelDocuments}">
+              <td><span class="badge bg-light text-dark border" th:text="${doc.type}">PASSPORT</span></td>
+              <td><code th:text="${doc.documentNumber}">AB123456</code></td>
+              <td th:text="${doc.issueCountry}">PT</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div th:replace="~{layout :: scripts}"></div>
+</body>
+</html>

@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="en">
+<head th:replace="~{layout :: head('Passengers')}"></head>
+<body>
+<nav th:replace="~{layout :: navbar}"></nav>
+
+<div class="page-header">
+  <div class="container">
+    <h1>
+      <span class="page-title-icon" style="background:#fce7f3;">
+        <i class="bi bi-people" style="color:#db2777;"></i>
+      </span>
+      Passengers
+    </h1>
+  </div>
+</div>
+
+<div class="container pb-5">
+  <div th:replace="~{layout :: alerts}"></div>
+
+  <!-- Search -->
+  <div class="card mb-4">
+    <div class="card-header"><i class="bi bi-search me-1"></i> Search Passengers</div>
+    <div class="card-body p-3">
+      <form th:action="@{/web/passengers}" method="get" class="row g-2 align-items-end">
+        <div class="col-md-4">
+          <label class="form-label" style="font-size:.8rem;font-weight:600;color:#475569;">Email</label>
+          <input type="email" name="email" class="form-control form-control-sm"
+                 th:value="${filter?.email}" placeholder="passenger@email.com"/>
+        </div>
+        <div class="col-md-4">
+          <label class="form-label" style="font-size:.8rem;font-weight:600;color:#475569;">Document Number</label>
+          <input type="text" name="documentNumber" class="form-control form-control-sm"
+                 th:value="${filter?.documentNumber}" placeholder="e.g. AB123456"/>
+        </div>
+        <div class="col-md-4 d-flex gap-2">
+          <button type="submit" class="btn btn-primary btn-sm flex-fill">
+            <i class="bi bi-search me-1"></i>Search
+          </button>
+          <a th:href="@{/web/passengers}" class="btn btn-outline-secondary btn-sm">Clear</a>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Results -->
+  <div class="card">
+    <div class="card-header"><i class="bi bi-list-ul me-1"></i> Results</div>
+    <div class="card-body p-0">
+      <div th:if="${passengers == null or #lists.isEmpty(passengers)}"
+           class="text-center text-muted py-5">
+        <i class="bi bi-person-slash" style="font-size:2rem;opacity:.3;"></i>
+        <p class="mt-2 mb-0">No passengers found.</p>
+      </div>
+      <div th:if="${passengers != null and not #lists.isEmpty(passengers)}"
+           class="table-responsive">
+        <table class="table table-hover mb-0">
+          <thead>
+            <tr>
+              <th>ID</th>
+              <th>Email</th>
+              <th>Documents</th>
+              <th></th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr th:each="p : ${passengers}">
+              <td><code th:text="'#' + ${p.id}">#1</code></td>
+              <td th:text="${p.email} ?: '—'">passenger@email.com</td>
+              <td><span class="badge bg-secondary" th:text="${#lists.size(p.travelDocuments)}">0</span></td>
+              <td class="text-end">
+                <a th:href="@{/web/passengers/{id}(id=${p.id})}" class="btn btn-sm btn-outline-primary">
+                  <i class="bi bi-eye"></i>
+                </a>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div th:replace="~{layout :: scripts}"></div>
+</body>
+</html>

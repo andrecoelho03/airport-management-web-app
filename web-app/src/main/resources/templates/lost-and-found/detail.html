@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="en">
+<head th:replace="~{layout :: head('Lost & Found Report')}"></head>
+<body>
+<div th:replace="~{layout :: navbar}"></div>
+
+<div class="page-header">
+  <div class="container">
+    <nav aria-label="breadcrumb" class="breadcrumb">
+      <ol class="breadcrumb mb-0">
+        <li class="breadcrumb-item"><a th:href="@{/}">Home</a></li>
+        <li class="breadcrumb-item"><a th:href="@{/web/lost-and-found}">Lost &amp; Found</a></li>
+        <li class="breadcrumb-item active" th:text="'Report #' + ${report.id}"></li>
+      </ol>
+    </nav>
+    <h1>
+      <span class="page-title-icon bg-warning bg-opacity-10 text-warning"><i class="bi bi-search-heart"></i></span>
+      Report #<span th:text="${report.id}"></span>
+    </h1>
+  </div>
+</div>
+
+<div class="container pb-5">
+  <div th:replace="~{layout :: alerts}"></div>
+
+  <div class="row g-4">
+    <div class="col-md-7">
+      <div class="card">
+        <div class="card-header">Report Details</div>
+        <div class="card-body">
+          <dl class="row mb-0">
+            <dt class="col-sm-4">Status</dt>
+            <dd class="col-sm-8">
+              <span class="badge-status"
+                    th:classappend="'badge-' + ${report.status.toLowerCase()}"
+                    th:text="${report.status}"></span>
+            </dd>
+            <dt class="col-sm-4">Description</dt>
+            <dd class="col-sm-8" th:text="${report.description}"></dd>
+            <dt class="col-sm-4">Baggage Claim</dt>
+            <dd class="col-sm-8" th:text="${report.baggageClaimId}"></dd>
+            <dt class="col-sm-4">Passenger ID</dt>
+            <dd class="col-sm-8" th:text="${report.passengerId}"></dd>
+            <dt class="col-sm-4">Matched Item</dt>
+            <dd class="col-sm-8">
+              <span th:if="${report.itemId != null}" class="text-success fw-semibold" th:text="'Item #' + ${report.itemId}"></span>
+              <span th:if="${report.itemId == null}" class="text-muted">Not yet matched</span>
+            </dd>
+          </dl>
+        </div>
+      </div>
+    </div>
+
+    <div class="col-md-5">
+      <!-- Airport Admin: update status -->
+      <div class="card mb-3" th:if="${isAdmin}">
+        <div class="card-header">Update Status</div>
+        <div class="card-body">
+          <form th:action="@{/web/lost-and-found/{id}/status(id=${report.id})}" method="post">
+            <div class="mb-3">
+              <select name="status" class="form-select">
+                <option th:each="s : ${ {'REPORTED','INVESTIGATING','MATCHED','RESOLVED','CLOSED'} }"
+                        th:value="${s}" th:text="${s}" th:selected="${s == report.status}"></option>
+              </select>
+            </div>
+            <button type="submit" class="btn btn-primary btn-sm w-100">Update Status</button>
+          </form>
+        </div>
+      </div>
+
+      <!-- Baggage Handler: match item -->
+      <div class="card" th:if="${isBaggageHandler and report.itemId == null}">
+        <div class="card-header">Link Found Item</div>
+        <div class="card-body">
+          <p class="small text-muted mb-3">
+            Don't know the item ID?
+            <a th:href="@{/web/items}" target="_blank" class="fw-semibold">
+              <i class="bi bi-luggage-fill me-1"></i>Browse all items
+            </a>
+          </p>
+          <form th:action="@{/web/lost-and-found/{id}/match(id=${report.id})}" method="post">
+            <div class="mb-3">
+              <label class="form-label small">Item ID</label>
+              <input type="number" name="itemId" class="form-control" placeholder="Enter item ID" required/>
+            </div>
+            <button type="submit" class="btn btn-success btn-sm w-100">
+              <i class="bi bi-link-45deg me-1"></i>Match Item
+            </button>
+          </form>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="mt-3">
+    <a th:href="@{/web/lost-and-found}" class="btn btn-outline-secondary btn-sm">
+      <i class="bi bi-arrow-left me-1"></i>Back to list
+    </a>
+  </div>
+</div>
+<div th:replace="~{layout :: scripts}"></div>
+</body>
+</html>

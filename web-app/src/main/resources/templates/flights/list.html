@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="en">
+<head th:replace="~{layout :: head('Flights')}"></head>
+<body>
+<nav th:replace="~{layout :: navbar}"></nav>
+
+<div class="page-header">
+  <div class="container">
+    <h1>
+      <span class="page-title-icon" style="background:#dbeafe;">
+        <i class="bi bi-airplane" style="color:#2563eb;"></i>
+      </span>
+      Flights
+    </h1>
+  </div>
+</div>
+
+<div class="container pb-5">
+  <div th:replace="~{layout :: alerts}"></div>
+
+  <!-- Search form -->
+  <div class="card mb-4">
+    <div class="card-header"><i class="bi bi-search me-1"></i> Search Flights</div>
+    <div class="card-body p-3">
+      <form th:action="@{/web/flights}" method="get" class="row g-2 align-items-end">
+        <div class="col-md-3">
+          <label class="form-label" style="font-size:.8rem;font-weight:600;color:#475569;">Origin</label>
+          <input type="text" name="origin" class="form-control form-control-sm"
+                 th:value="${filter?.origin}" placeholder="e.g. LIS"/>
+        </div>
+        <div class="col-md-3">
+          <label class="form-label" style="font-size:.8rem;font-weight:600;color:#475569;">Destination</label>
+          <input type="text" name="destination" class="form-control form-control-sm"
+                 th:value="${filter?.destination}" placeholder="e.g. OPO"/>
+        </div>
+        <div class="col-md-3">
+          <label class="form-label" style="font-size:.8rem;font-weight:600;color:#475569;">Date</label>
+          <input type="date" name="date" class="form-control form-control-sm"
+                 th:value="${filter?.date}"/>
+        </div>
+        <div class="col-md-3 d-flex gap-2">
+          <button type="submit" class="btn btn-primary btn-sm flex-fill">
+            <i class="bi bi-search me-1"></i>Search
+          </button>
+          <a th:href="@{/web/flights}" class="btn btn-outline-secondary btn-sm">Clear</a>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- New flight button (AIRLINE_REP / AIRPORT_ADMIN) -->
+  <div th:if="${#lists.contains(currentRoles,'ROLE_AIRLINE_REP') or #lists.contains(currentRoles,'ROLE_AIRPORT_ADMIN')}"
+       class="mb-3 text-end">
+    <a th:href="@{/web/flights/new}" class="btn btn-primary btn-sm">
+      <i class="bi bi-plus-lg me-1"></i>New Flight
+    </a>
+  </div>
+
+  <!-- Table -->
+  <div class="card">
+    <div class="card-header"><i class="bi bi-list-ul me-1"></i> Results</div>
+    <div class="card-body p-0">
+      <div th:if="${flights == null or #lists.isEmpty(flights)}"
+           class="text-center text-muted py-5">
+        <i class="bi bi-airplane" style="font-size:2rem;opacity:.3;"></i>
+        <p class="mt-2 mb-0">No flights found.</p>
+      </div>
+      <div th:if="${flights != null and not #lists.isEmpty(flights)}"
+           class="table-responsive">
+        <table class="table table-hover mb-0">
+          <thead>
+            <tr>
+                <th>Flight</th>
+                <th>Route</th>
+                <th>Origin</th>
+                <th>Destination</th>
+                <th>Departure</th>
+                <th>Arrival</th>
+                <th>Status</th>
+                <th></th>
+            </tr>
+            </thead>
+            <tbody>
+            <tr th:each="f : ${flights}">
+                <td><code th:text="${f.flightNumber}">TP001</code></td>
+                <td class="text-muted" th:text="${f.route}">LIS-OPO</td>
+                <td th:text="${f.origin}">LIS</td>
+                <td th:text="${f.destination}">OPO</td>
+
+                <td style="font-size:.85rem;"
+                    th:text="${#temporals.format(f.scheduleDeparture,'dd MMM yyyy HH:mm')}">
+                01 Jan 2026 09:00
+                </td>
+
+                <td style="font-size:.85rem;"
+                    th:text="${#temporals.format(f.scheduleArrival,'dd MMM yyyy HH:mm')}">
+                01 Jan 2026 10:00
+                </td>
+
+                <td>
+                <span th:classappend="'badge-' + ${#strings.toLowerCase(f.status)}"
+                        class="badge-status">
+                    <i class="bi bi-circle-fill" style="font-size:.45rem;"></i>
+                    <span th:text="${f.status}">SCHEDULED</span>
+                </span>
+                </td>
+
+                <td class="text-end">
+                <a th:href="@{/web/flights/{id}(id=${f.id})}"
+                    class="btn btn-sm btn-outline-primary">
+                    <i class="bi bi-eye"></i>
+                </a>
+                <a th:if="${#lists.contains(currentRoles,'ROLE_AIRPORT_ADMIN')}"
+                    th:href="@{/web/flights/{id}/edit(id=${f.id})}"
+                    class="btn btn-sm btn-outline-secondary ms-1">
+                    <i class="bi bi-pencil"></i>
+                </a>
+                </td>
+            </tr>
+            </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div th:replace="~{layout :: scripts}"></div>
+</body>
+</html>

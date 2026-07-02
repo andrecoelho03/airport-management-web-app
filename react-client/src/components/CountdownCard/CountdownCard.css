@@ -1,0 +1,191 @@
+.countdown-card {
+    background: #fff;
+    border-radius: 14px;
+    padding: 1.5rem;
+    box-shadow: 0 4px 20px rgba(0, 0, 0, .06);
+    border: 1px solid #e2e8f0;
+    display: flex;
+    flex-direction: column;
+    gap: 1.25rem;
+}
+
+/* ── Header ── */
+.countdown-card__header {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+}
+
+.countdown-card__icon {
+    width: 2.75rem;
+    height: 2.75rem;
+    border-radius: 50%;
+    background: #f0fdf4;
+    color: #16a34a;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.25rem;
+    flex-shrink: 0;
+}
+
+.countdown-card__title {
+    margin: 0;
+    font-size: 1.1rem;
+    font-weight: 700;
+    color: #0f172a;
+}
+
+.countdown-card__subtitle {
+    margin: .15rem 0 0;
+    font-size: .8rem;
+    color: #94a3b8;
+}
+
+/* ── Status messages ── */
+.countdown-card__status {
+    margin: 0;
+    font-size: .9rem;
+    color: #64748b;
+    text-align: center;
+    padding: .5rem 0;
+}
+
+.countdown-card__status--error {
+    color: #b91c1c;
+}
+
+/* ── Flight info ── */
+.countdown-card__flight {
+    display: flex;
+    flex-direction: column;
+    gap: .75rem;
+}
+
+.countdown-card__route {
+    display: flex;
+    align-items: center;
+    gap: .5rem;
+    font-size: 1.1rem;
+    font-weight: 700;
+    color: #0f172a;
+}
+
+.countdown-card__route-arrow {
+    color: #94a3b8;
+    font-size: .9rem;
+}
+
+.countdown-card__meta {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: .4rem .6rem;
+}
+
+.countdown-card__field {
+    display: flex;
+    flex-direction: column;
+    padding: .4rem .6rem;
+    background: #f8fafc;
+    border-radius: 8px;
+}
+
+.countdown-card__label {
+    font-size: .65rem;
+    text-transform: uppercase;
+    letter-spacing: .06em;
+    color: #94a3b8;
+    font-weight: 600;
+}
+
+.countdown-card__value {
+    font-size: .88rem;
+    color: #0f172a;
+    font-weight: 600;
+    margin-top: .15rem;
+}
+
+/* ── Countdown display ── */
+.countdown-card__timer {
+    background: linear-gradient(135deg, #0f172a 0%, #1e3a5f 100%);
+    border-radius: 12px;
+    padding: 1.25rem 1.5rem;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: .5rem;
+}
+
+.countdown-card__timer-label {
+    font-size: .7rem;
+    text-transform: uppercase;
+    letter-spacing: .1em;
+    color: #94a3b8;
+    font-weight: 700;
+}
+
+.countdown-card__timer-digits {
+    display: flex;
+    align-items: center;
+    gap: .5rem;
+}
+
+.countdown-card__unit {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: .2rem;
+}
+
+.countdown-card__digit {
+    background: #1e40af;
+    color: #fff;
+    font-size: 1.75rem;
+    font-weight: 800;
+    font-variant-numeric: tabular-nums;
+    width: 3rem;
+    height: 3rem;
+    border-radius: 8px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    letter-spacing: .02em;
+}
+
+.countdown-card__unit-label {
+    font-size: .6rem;
+    text-transform: uppercase;
+    letter-spacing: .08em;
+    color: #64748b;
+    font-weight: 600;
+}
+
+.countdown-card__colon {
+    color: #94a3b8;
+    font-size: 1.5rem;
+    font-weight: 800;
+    margin-bottom: 1rem;
+    animation: countdown-blink 1s step-end infinite;
+}
+
+@keyframes countdown-blink {
+    0%, 100% { opacity: 1; }
+    50%       { opacity: 0; }
+}
+
+/* ── Status badge inside timer ── */
+.countdown-card__flight-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: .35rem;
+    padding: .3rem .75rem;
+    border-radius: 999px;
+    font-size: .7rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: .05em;
+}
+
+.countdown-card__flight-badge--scheduled { background: #e0e7ff; color: #4338ca; }
+.countdown-card__flight-badge--boarding   { background: #fef3c7; color: #92400e; }
+.countdown-card__flight-badge--delayed    { background: #ffedd5; color: #c2410c; }

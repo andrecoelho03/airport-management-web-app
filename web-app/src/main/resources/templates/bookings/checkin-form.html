@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="en">
+<head th:replace="~{layout :: head('Check-in')}"></head>
+<body>
+<nav th:replace="~{layout :: navbar}"></nav>
+
+<div class="page-header">
+  <div class="container">
+    <nav aria-label="breadcrumb">
+      <ol class="breadcrumb mb-2">
+        <li class="breadcrumb-item"><a th:href="@{/web/bookings}">Bookings</a></li>
+        <li class="breadcrumb-item" th:if="${booking != null}">
+          <a th:href="@{/web/bookings/{id}(id=${booking.id})}" th:text="${booking.bookingReference}">ABC123</a>
+        </li>
+        <li class="breadcrumb-item active">Check-in</li>
+      </ol>
+    </nav>
+    <h1>
+      <span class="page-title-icon" style="background:#fce7f3;">
+        <i class="bi bi-clipboard-check" style="color:#db2777;"></i>
+      </span>
+      Check-in Passenger
+    </h1>
+  </div>
+</div>
+
+<div class="container pb-5" style="max-width:480px;">
+  <div th:replace="~{layout :: alerts}"></div>
+
+  <!-- Ticket info -->
+  <div th:if="${ticket != null}"
+       style="background:#fff;border:1px solid #e2e8f0;border-radius:12px;padding:1rem 1.25rem;margin-bottom:1.25rem;box-shadow:var(--card-shadow);">
+    <div style="font-size:.7rem;font-weight:700;text-transform:uppercase;letter-spacing:.08em;color:#94a3b8;margin-bottom:.4rem;">
+      Passenger Ticket
+    </div>
+    <div class="d-flex gap-3 align-items-center">
+      <div style="width:40px;height:40px;border-radius:9px;background:#fce7f3;display:flex;align-items:center;justify-content:center;">
+        <i class="bi bi-person" style="color:#db2777;"></i>
+      </div>
+      <div>
+        <div style="font-weight:600;color:#0f172a;">Passenger #<span th:text="${ticket.passengerId}">1</span></div>
+        <div style="font-size:.8rem;color:#64748b;">
+          Ticket #<span th:text="${ticket.id}">1</span>
+          · <span th:text="${ticket.travelClass}">ECONOMY</span>
+          · Current seat:
+          <strong th:if="${ticket.seat != null}" th:text="${ticket.seat}">—</strong>
+          <span th:if="${ticket.seat == null}" class="text-muted">Not assigned</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-header"><i class="bi bi-pencil me-1"></i> Assign Seat & Class</div>
+    <div class="card-body p-4">
+
+      <div th:object="${checkinForm}">
+        <div th:if="${#fields.hasGlobalErrors()}" class="alert alert-danger d-flex gap-2 mb-3">
+          <i class="bi bi-exclamation-circle-fill"></i>
+          <div><p th:each="err : ${#fields.globalErrors()}" th:text="${err}" class="mb-0"></p></div>
+        </div>
+      </div>
+
+      <form th:action="@{/web/bookings/{id}/tickets/{tid}(id=${booking?.id},tid=${ticket?.id})}"
+            th:object="${checkinForm}"
+            method="post" novalidate>
+
+        <!-- Method override: PATCH via hidden field -->
+        <input type="hidden" name="_method" value="patch"/>
+
+        <div class="row g-3">
+          <div class="col-md-6">
+            <label class="form-label">Seat *</label>
+            <input type="text" class="form-control"
+                   th:classappend="${#fields.hasErrors('seat')} ? 'is-invalid'"
+                   th:field="*{seat}" placeholder="e.g. 14B"
+                   style="text-transform:uppercase;letter-spacing:.05em;"/>
+            <div class="invalid-feedback" th:errors="*{seat}" th:if="${#fields.hasErrors('seat')}"></div>
+          </div>
+          <div class="col-md-6">
+            <label class="form-label">Travel Class *</label>
+            <select class="form-select"
+                    th:classappend="${#fields.hasErrors('travelClass')} ? 'is-invalid'"
+                    th:field="*{travelClass}">
+              <option value="">-- Select --</option>
+              <option value="ECONOMY">Economy</option>
+              <option value="BUSINESS">Business</option>
+              <option value="FIRST">First</option>
+            </select>
+            <div class="invalid-feedback" th:errors="*{travelClass}" th:if="${#fields.hasErrors('travelClass')}"></div>
+          </div>
+        </div>
+
+        <div class="d-flex gap-2 mt-4 pt-3 border-top">
+          <button type="submit" class="btn btn-success">
+            <i class="bi bi-check-circle me-1"></i>Complete Check-in
+          </button>
+          <a th:href="@{/web/bookings/{id}(id=${booking?.id})}" class="btn btn-outline-secondary">Cancel</a>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+
+<div th:replace="~{layout :: scripts}"></div>
+</body>
+</html>

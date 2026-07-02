@@ -1,0 +1,54 @@
+.ams-input {
+    margin-bottom: 1rem;
+}
+
+.ams-input__label {
+    display: block;
+    font-size: .875rem;
+    font-weight: 500;
+    color: #334155;
+    margin-bottom: .35rem;
+}
+
+.ams-input__group {
+    display: flex;
+    align-items: stretch;
+}
+
+.ams-input__icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0 .75rem;
+    background: #f8fafc;
+    border: 1px solid #cbd5e1;
+    border-right: none;
+    border-radius: 8px 0 0 8px;
+    color: #64748b;
+}
+
+.ams-input__field {
+    flex: 1;
+    width: 100%;
+    padding: .5rem .75rem;
+    font-size: .95rem;
+    color: #0f172a;
+    background: #fff;
+    border: 1px solid #cbd5e1;
+    border-radius: 8px;
+    outline: none;
+    transition: border-color .15s ease, box-shadow .15s ease;
+}
+
+.ams-input__field--with-icon {
+    border-radius: 0 8px 8px 0;
+}
+
+.ams-input__field:focus {
+    border-color: #2563eb;
+    box-shadow: 0 0 0 3px rgba(37, 99, 235, .12);
+}
+
+.ams-input__field::placeholder {
+    color: #94a3b8;
+}

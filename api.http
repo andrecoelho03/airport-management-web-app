@@ -1,0 +1,658 @@
+@baseUrl = http://localhost:8080
+@apiKey  = secretapikey
+@ct      = application/json
+
+###
+### ════════════════════════════════════════════════
+### US1 — As an Airline Representative, I want to create
+###        flights so that they can be booked by passengers.
+### ════════════════════════════════════════════════
+
+### Login as Airline Representative (TAP)
+POST {{baseUrl}}/api/auth/login
+X-Api-Key: {{apiKey}}
+Content-Type: {{ct}}
+
+{
+  "username": "airline1",
+  "password": "airline123"
+}
+
+> {%
+  client.global.set("jwt", response.body.token);
+%}
+
+###
+
+### Create a new flight (TAP, Airbus A320, LIS→OPO)
+POST {{baseUrl}}/api/flights
+X-Api-Key: {{apiKey}}
+Authorization: Bearer {{jwt}}
+Content-Type: {{ct}}
+
+{
+  "flightNumber": "TP999",
+  "route": "LIS-OPO",
+  "origin": "LIS",
+  "destination": "OPO",
+  "dateOfOperation": "2026-07-01T00:00:00",
+  "airlineId": 1,
+  "aircraftTypeId": 1,
+  "scheduleDeparture": "2026-07-01T08:00:00",
+  "scheduleArrival": "2026-07-01T09:00:00",
+  "operationDays": 127
+}
+
+> {%
+  client.global.set("newFlightId", response.body.id);
+%}
+
+###
+
+### ════════════════════════════════════════════════
+### US2 — As a Passenger, I want to search for flights
+###        by origin, destination and date to plan my trip.
+### ════════════════════════════════════════════════
+
+# OAuth2 login step 1: authenticate with GitHub oauthId — creates PASSENGER user (passengerId still null)
+POST {{baseUrl}}/api/auth/login/oauth2
+X-Api-Key: {{apiKey}}
+Content-Type: {{ct}}
+
+{
+  "oauthId": "github_demo_passenger",
+  "username": "Ana Silva"
+}
+
+> {%
+  client.global.set("jwt", response.body.token);
+  client.global.set("appUserId", response.body.id);
+%}
+
+###
+
+# OAuth2 login step 2: link passengerId to the created user
+PATCH {{baseUrl}}/api/auth/users/{{appUserId}}
+X-Api-Key: {{apiKey}}
+Authorization: Bearer {{jwt}}
+Content-Type: {{ct}}
+
+{
+  "passengerId": 1
+}
+
+###
+
+# OAuth2 login step 3: re-authenticate to get JWT with passengerId=1
+POST {{baseUrl}}/api/auth/login/oauth2
+X-Api-Key: {{apiKey}}
+Content-Type: {{ct}}
+
+{
+  "oauthId": "github_demo_passenger",
+  "username": "Ana Silva"
+}
+
+> {%
+  client.global.set("jwt", response.body.token);
+%}
+
+###
+
+### Search flights by origin and destination
+GET {{baseUrl}}/api/flights?origin=LIS&destination=OPO
+X-Api-Key: {{apiKey}}
+Authorization: Bearer {{jwt}}
+
+###
+
+### Search flights by origin, destination and date
+GET {{baseUrl}}/api/flights?origin=LIS&destination=OPO&dateOfOperation=2026-07-01
+X-Api-Key: {{apiKey}}
+Authorization: Bearer {{jwt}}
+
+###
+
+### ════════════════════════════════════════════════
+### US3 — As a Passenger, I want to create a booking for
+###        a flight to reserve my trip.
+### US4 — As a Passenger, I want to include multiple
+###        passengers in a booking so I can travel as a group.
+### ════════════════════════════════════════════════
+
+### Create a booking for the new flight (Ana Silva as creator — ticket auto-created)
+POST {{baseUrl}}/api/bookings
+X-Api-Key: {{apiKey}}
+Authorization: Bearer {{jwt}}
+Content-Type: {{ct}}
+
+{
+  "flightId": {{newFlightId}},
+  "travelClass": "ECONOMY"
+}
+
+> {%
+  client.global.set("newBookingId", response.body.id);
+%}
+
+###
+
+### Add a ticket for passenger 2 (João Costa — group travel)
+POST {{baseUrl}}/api/bookings/{{newBookingId}}/tickets
+X-Api-Key: {{apiKey}}
+Authorization: Bearer {{jwt}}
+Content-Type: {{ct}}
+
+[
+  { "passengerId": 2, "travelClass": "ECONOMY" }
+]
+
+###
+
+### ════════════════════════════════════════════════
+### US5 — As a Passenger, I want to access bookings I am
+###        associated with so I can view my travel details
+###        (even if I am not the creator).
+### ════════════════════════════════════════════════
+
+### List bookings for Ana Silva — includes bookings where she is a ticket holder
+GET {{baseUrl}}/api/bookings
+X-Api-Key: {{apiKey}}
+Authorization: Bearer {{jwt}}
+
+###
+
+### ════════════════════════════════════════════════
+### US6 — As a Passenger, I want to cancel a booking
+###        I created.
+### ════════════════════════════════════════════════
+
+# Prep: create a second booking to use for check-in in US9 (ticket auto-created by booking)
+POST {{baseUrl}}/api/bookings
+X-Api-Key: {{apiKey}}
+Authorization: Bearer {{jwt}}
+Content-Type: {{ct}}
+
+{
+  "flightId": {{newFlightId}},
+  "travelClass": "ECONOMY"
+}
+
+> {%
+  client.global.set("checkInBookingId", response.body.id);
+%}
+
+###
+
+# Prep: fetch booking to capture the auto-created ticket ID
+GET {{baseUrl}}/api/bookings/{{checkInBookingId}}
+X-Api-Key: {{apiKey}}
+Authorization: Bearer {{jwt}}
+
+> {%
+  client.global.set("checkInTicketId", response.body.tickets[0].id);
+%}
+
+###
+
+### Cancel the booking created in US3
+DELETE {{baseUrl}}/api/bookings/{{newBookingId}}
+X-Api-Key: {{apiKey}}
+Authorization: Bearer {{jwt}}
+
+###
+
+### ════════════════════════════════════════════════
+### US7 — As a Check-in Agent, I want to look up
+###        passengers so I can assist them.
+### ════════════════════════════════════════════════
+
+### Login as Check-in Agent
+POST {{baseUrl}}/api/auth/login
+X-Api-Key: {{apiKey}}
+Content-Type: {{ct}}
+
+{
+  "username": "checkin1",
+  "password": "checkin123"
+}
+
+> {%
+  client.global.set("jwt", response.body.token);
+%}
+
+###
+
+### List all passengers
+GET {{baseUrl}}/api/passengers
+X-Api-Key: {{apiKey}}
+Authorization: Bearer {{jwt}}
+
+###
+
+### Search passenger by email
+GET {{baseUrl}}/api/passengers?email=ana.silva@email.com
+X-Api-Key: {{apiKey}}
+Authorization: Bearer {{jwt}}
+
+###
+
+### ════════════════════════════════════════════════
+### US8 — As a Check-in Agent, I want to look up bookings
+###        so I can manage check-in operations.
+### ════════════════════════════════════════════════
+
+### List all bookings
+GET {{baseUrl}}/api/bookings
+X-Api-Key: {{apiKey}}
+Authorization: Bearer {{jwt}}
+
+###
+
+### Filter bookings by passenger
+GET {{baseUrl}}/api/bookings?passengerId=1
+X-Api-Key: {{apiKey}}
+Authorization: Bearer {{jwt}}
+
+###
+
+### Filter bookings by passenger and status (check-in candidates)
+GET {{baseUrl}}/api/bookings?passengerId=1&status=CONFIRMED
+X-Api-Key: {{apiKey}}
+Authorization: Bearer {{jwt}}
+
+###
+
+### ════════════════════════════════════════════════
+### US9 — As a Check-in Agent, I want to check in passengers
+###        by assigning seats and issuing tickets so they
+###        are ready to board their flight.
+### ════════════════════════════════════════════════
+
+# Assign seat to ticket — triggers CHECKED_IN state on journey and booking,
+# and automatically creates a baggage claim
+PATCH {{baseUrl}}/api/bookings/{{checkInBookingId}}/tickets/{{checkInTicketId}}
+X-Api-Key: {{apiKey}}
+Authorization: Bearer {{jwt}}
+Content-Type: {{ct}}
+
+{
+  "seat": "11A"
+}
+
+###
+
+### Verify journey is now CHECKED_IN
+GET {{baseUrl}}/api/journeys?bookingId={{checkInBookingId}}
+X-Api-Key: {{apiKey}}
+Authorization: Bearer {{jwt}}
+
+###
+
+### ════════════════════════════════════════════════
+### US10 — As an Airport Administrator, I want to update
+###         the operational status of a flight to track
+###         its real-time progress.
+### ════════════════════════════════════════════════
+
+### Login as Airport Administrator
+POST {{baseUrl}}/api/auth/login
+X-Api-Key: {{apiKey}}
+Content-Type: {{ct}}
+
+{
+  "username": "admin1",
+  "password": "admin123"
+}
+
+> {%
+  client.global.set("jwt", response.body.token);
+%}
+
+###
+
+### Update flight status to BOARDING
+PATCH {{baseUrl}}/api/flights/{{newFlightId}}
+X-Api-Key: {{apiKey}}
+Authorization: Bearer {{jwt}}
+Content-Type: {{ct}}
+
+{
+  "status": "BOARDING"
+}
+
+###
+
+### Update flight status to IN_FLIGHT
+PATCH {{baseUrl}}/api/flights/{{newFlightId}}
+X-Api-Key: {{apiKey}}
+Authorization: Bearer {{jwt}}
+Content-Type: {{ct}}
+
+{
+  "status": "IN_FLIGHT"
+}
+
+###
+
+### Update flight status to ARRIVED
+PATCH {{baseUrl}}/api/flights/{{newFlightId}}
+X-Api-Key: {{apiKey}}
+Authorization: Bearer {{jwt}}
+Content-Type: {{ct}}
+
+{
+  "status": "ARRIVED"
+}
+
+###
+
+### ════════════════════════════════════════════════
+### US11 — As a Passenger, I want to view my journeys
+###         to track my travel progress.
+### US12 — As a Passenger, I want to view the details of
+###         my current journey to know my status.
+### ════════════════════════════════════════════════
+
+### Re-authenticate as passenger (oauthId already linked to passengerId=1)
+POST {{baseUrl}}/api/auth/login/oauth2
+X-Api-Key: {{apiKey}}
+Content-Type: {{ct}}
+
+{
+  "oauthId": "github_demo_passenger",
+  "username": "Ana Silva"
+}
+
+> {%
+  client.global.set("jwt", response.body.token);
+%}
+
+###
+
+### List all journeys for Ana Silva (passenger 1)
+GET {{baseUrl}}/api/journeys
+X-Api-Key: {{apiKey}}
+Authorization: Bearer {{jwt}}
+
+###
+
+### Get current journey details
+GET {{baseUrl}}/api/journeys?current=true
+X-Api-Key: {{apiKey}}
+Authorization: Bearer {{jwt}}
+
+###
+
+### ════════════════════════════════════════════════
+### US13 — As a Passenger, I want to report a missing
+###         baggage item associated with one of my flights
+###         so the airport can initiate a search.
+### ════════════════════════════════════════════════
+
+# Still authenticated as Ana Silva (passengerId=1)
+# baggageClaimId=1 belongs to passenger 1 (seeded by DataInitializer)
+POST {{baseUrl}}/api/lost-and-found
+X-Api-Key: {{apiKey}}
+Authorization: Bearer {{jwt}}
+Content-Type: {{ct}}
+
+{
+  "baggageClaimId": 1,
+  "description": "Black hard-shell suitcase with red ribbon, brand Samsonite"
+}
+
+> {%
+  client.global.set("lostAndFoundId", response.body.id);
+%}
+
+###
+
+### ════════════════════════════════════════════════
+### US14 — As a Baggage Handler, I want to link a
+###         lost-and-found report to a recovered item so
+###         the passenger is notified their baggage was found.
+###         As an Airport Administrator, I want to view all
+###         reports and update their status throughout the
+###         recovery lifecycle (REPORTED -> INVESTIGATING -> RESOLVED).
+### ════════════════════════════════════════════════
+
+### Login as Baggage Handler
+POST {{baseUrl}}/api/auth/login
+X-Api-Key: {{apiKey}}
+Content-Type: {{ct}}
+
+{
+  "username": "baggage1",
+  "password": "baggage123"
+}
+
+> {%
+  client.global.set("jwt", response.body.token);
+%}
+
+###
+
+### Link recovered item to the report (itemId=1 seeded by DataInitializer)
+PATCH {{baseUrl}}/api/lost-and-found/{{lostAndFoundId}}/match
+X-Api-Key: {{apiKey}}
+Authorization: Bearer {{jwt}}
+Content-Type: {{ct}}
+
+{
+  "itemId": 1
+}
+
+###
+
+### Login as Airport Administrator
+POST {{baseUrl}}/api/auth/login
+X-Api-Key: {{apiKey}}
+Content-Type: {{ct}}
+
+{
+  "username": "admin1",
+  "password": "admin123"
+}
+
+> {%
+  client.global.set("jwt", response.body.token);
+%}
+
+###
+
+### Update report status to RESOLVED
+PATCH {{baseUrl}}/api/lost-and-found/{{lostAndFoundId}}/status
+X-Api-Key: {{apiKey}}
+Authorization: Bearer {{jwt}}
+Content-Type: {{ct}}
+
+{
+  "status": "RESOLVED"
+}
+
+###
+
+### List all lost-and-found reports (admin view)
+GET {{baseUrl}}/api/lost-and-found
+X-Api-Key: {{apiKey}}
+Authorization: Bearer {{jwt}}
+
+###
+
+### Filter reports by status
+GET {{baseUrl}}/api/lost-and-found?status=RESOLVED
+X-Api-Key: {{apiKey}}
+Authorization: Bearer {{jwt}}
+
+###
+
+### Additional endpoints
+
+### Get flight by ID
+GET {{baseUrl}}/api/flights/1
+X-Api-Key: {{apiKey}}
+Authorization: Bearer {{jwt}}
+
+###
+
+### Get airline by ID
+GET {{baseUrl}}/api/airlines/1
+X-Api-Key: {{apiKey}}
+Authorization: Bearer {{jwt}}
+
+###
+
+### Get aircraft type by ID
+GET {{baseUrl}}/api/airlines/1/aircraft-types/1
+X-Api-Key: {{apiKey}}
+Authorization: Bearer {{jwt}}
+
+###
+
+### Get passenger by ID
+GET {{baseUrl}}/api/passengers/1
+X-Api-Key: {{apiKey}}
+Authorization: Bearer {{jwt}}
+
+###
+
+# Re-login as passenger — createPassenger and addTravelDocument require PASSENGER role
+POST {{baseUrl}}/api/auth/login/oauth2
+X-Api-Key: {{apiKey}}
+Content-Type: {{ct}}
+
+{
+  "oauthId": "github_demo_passenger",
+  "username": "Ana Silva"
+}
+
+> {%
+  client.global.set("jwt", response.body.token);
+%}
+
+###
+
+### Add a travel document to passenger 1
+POST {{baseUrl}}/api/passengers/1/travel-documents
+X-Api-Key: {{apiKey}}
+Authorization: Bearer {{jwt}}
+Content-Type: {{ct}}
+
+{
+  "type": "PASSPORT",
+  "issueCountry": "PT",
+  "documentNumber": "PT123456"
+}
+
+###
+
+# Re-login as admin for remaining endpoints
+POST {{baseUrl}}/api/auth/login
+X-Api-Key: {{apiKey}}
+Content-Type: {{ct}}
+
+{
+  "username": "admin1",
+  "password": "admin123"
+}
+
+> {%
+  client.global.set("jwt", response.body.token);
+%}
+
+###
+
+### Get journey by ID
+GET {{baseUrl}}/api/journeys/1
+X-Api-Key: {{apiKey}}
+Authorization: Bearer {{jwt}}
+
+###
+
+### Update journey state by ID
+PATCH {{baseUrl}}/api/journeys/1
+X-Api-Key: {{apiKey}}
+Authorization: Bearer {{jwt}}
+Content-Type: {{ct}}
+
+{
+  "state": "CHECKED_IN"
+}
+
+###
+
+### update all journeys for a flight
+PATCH {{baseUrl}}/api/journeys?flightId=1
+X-Api-Key: {{apiKey}}
+Authorization: Bearer {{jwt}}
+Content-Type: {{ct}}
+
+{
+  "state": "IN_FLIGHT"
+}
+
+###
+
+### List all baggage claims
+GET {{baseUrl}}/api/baggage-claims
+X-Api-Key: {{apiKey}}
+Authorization: Bearer {{jwt}}
+
+###
+
+### Filter baggage claims by passenger
+GET {{baseUrl}}/api/baggage-claims?passengerId=1
+X-Api-Key: {{apiKey}}
+Authorization: Bearer {{jwt}}
+
+###
+
+### Get baggage claim by ID
+GET {{baseUrl}}/api/baggage-claims/1
+X-Api-Key: {{apiKey}}
+Authorization: Bearer {{jwt}}
+
+###
+
+### Create a baggage claim
+POST {{baseUrl}}/api/baggage-claims
+X-Api-Key: {{apiKey}}
+Authorization: Bearer {{jwt}}
+Content-Type: {{ct}}
+
+{
+  "passengerId": 2,
+  "bookingId": 1,
+  "flightId": 1
+}
+
+###
+
+### List all items
+GET {{baseUrl}}/api/items
+X-Api-Key: {{apiKey}}
+Authorization: Bearer {{jwt}}
+
+###
+
+### Filter items by baggage claim
+GET {{baseUrl}}/api/items?baggageClaimId=1
+X-Api-Key: {{apiKey}}
+Authorization: Bearer {{jwt}}
+
+###
+
+### Get item by ID
+GET {{baseUrl}}/api/items/1
+X-Api-Key: {{apiKey}}
+Authorization: Bearer {{jwt}}
+
+###
+
+### Get lost-and-found report by ID
+GET {{baseUrl}}/api/lost-and-found/1
+X-Api-Key: {{apiKey}}
+Authorization: Bearer {{jwt}}
+
+###

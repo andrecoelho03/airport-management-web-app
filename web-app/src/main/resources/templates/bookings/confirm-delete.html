@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="en">
+<head th:replace="~{layout :: head('Cancel Booking')}"></head>
+<body>
+<nav th:replace="~{layout :: navbar}"></nav>
+
+<div class="page-header">
+  <div class="container">
+    <nav aria-label="breadcrumb">
+      <ol class="breadcrumb mb-2">
+        <li class="breadcrumb-item"><a th:href="@{/web/bookings}">Bookings</a></li>
+        <li class="breadcrumb-item" th:if="${booking != null}">
+          <a th:href="@{/web/bookings/{id}(id=${booking.id})}" th:text="${booking.bookingReference}">ABC123</a>
+        </li>
+        <li class="breadcrumb-item active">Cancel</li>
+      </ol>
+    </nav>
+    <h1>
+      <span class="page-title-icon" style="background:#fee2e2;">
+        <i class="bi bi-x-circle" style="color:#dc2626;"></i>
+      </span>
+      Cancel Booking
+    </h1>
+  </div>
+</div>
+
+<div class="container pb-5" style="max-width:480px;">
+  <div th:replace="~{layout :: alerts}"></div>
+
+  <div th:if="${booking != null}" class="card">
+    <div class="card-body p-4 text-center">
+      <div style="width:60px;height:60px;border-radius:50%;background:#fee2e2;display:inline-flex;align-items:center;justify-content:center;margin-bottom:1rem;">
+        <i class="bi bi-exclamation-triangle-fill" style="color:#dc2626;font-size:1.5rem;"></i>
+      </div>
+      <h5 style="font-weight:700;color:#0f172a;">Are you sure?</h5>
+      <p class="text-muted" style="font-size:.875rem;">
+        You are about to cancel booking
+        <strong th:text="${booking.bookingReference}">ABC123</strong>
+        (Flight #<span th:text="${booking.flightId}">1</span>).
+        This action cannot be undone.
+      </p>
+      <div class="d-flex gap-2 justify-content-center mt-3">
+        <form th:action="@{/web/bookings/{id}/cancel(id=${booking.id})}" method="post">
+          <button type="submit" class="btn btn-danger">
+            <i class="bi bi-x-circle me-1"></i>Yes, Cancel Booking
+          </button>
+        </form>
+        <a th:href="@{/web/bookings/{id}(id=${booking.id})}" class="btn btn-outline-secondary">
+          Go Back
+        </a>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div th:replace="~{layout :: scripts}"></div>
+</body>
+</html>

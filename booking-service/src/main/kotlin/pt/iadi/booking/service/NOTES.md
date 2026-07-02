@@ -1,0 +1,1 @@
+Both passenger and checkin agent can create tickets. However, only checkin agent can assign a seat

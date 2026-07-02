@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="en">
+<head th:replace="~{layout :: head('Lost & Found')}"></head>
+<body>
+<div th:replace="~{layout :: navbar}"></div>
+
+<div class="page-header">
+  <div class="container">
+    <nav aria-label="breadcrumb" class="breadcrumb">
+      <ol class="breadcrumb mb-0">
+        <li class="breadcrumb-item"><a th:href="@{/}">Home</a></li>
+        <li class="breadcrumb-item active">Lost &amp; Found</li>
+      </ol>
+    </nav>
+    <h1>
+      <span class="page-title-icon bg-warning bg-opacity-10 text-warning"><i class="bi bi-search-heart"></i></span>
+      Lost &amp; Found Reports
+    </h1>
+  </div>
+</div>
+
+<div class="container pb-5">
+  <div th:replace="~{layout :: alerts}"></div>
+
+  <div class="card mb-4">
+    <div class="card-body py-3">
+      <form th:action="@{/web/lost-and-found}" method="get" class="row g-2 align-items-end">
+        <div class="col-auto">
+          <label class="form-label small fw-semibold mb-1">Status</label>
+          <select name="status" class="form-select form-select-sm">
+            <option value="">All</option>
+            <option th:each="s : ${ {'REPORTED','INVESTIGATING','MATCHED','RESOLVED','CLOSED'} }"
+                    th:value="${s}" th:text="${s}" th:selected="${s == selectedStatus}"></option>
+          </select>
+        </div>
+        <div class="col-auto">
+          <button type="submit" class="btn btn-sm btn-primary">Filter</button>
+          <a th:href="@{/web/lost-and-found}" class="btn btn-sm btn-outline-secondary ms-1">Clear</a>
+        </div>
+        <div class="col-auto ms-auto" th:if="${isPassenger}">
+          <a th:href="@{/web/lost-and-found/new}" class="btn btn-sm btn-success">
+            <i class="bi bi-plus-circle me-1"></i>Report Missing Item
+          </a>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="table-responsive">
+      <table class="table table-hover mb-0">
+        <thead>
+          <tr>
+            <th>#</th>
+            <th>Description</th>
+            <th>Status</th>
+            <th>Baggage Claim</th>
+            <th>Passenger ID</th>
+            <th>Matched Item</th>
+            <th></th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr th:if="${#lists.isEmpty(reports)}">
+            <td colspan="7" class="text-center text-muted py-4">No reports found.</td>
+          </tr>
+          <tr th:each="r : ${reports}">
+            <td th:text="${r.id}"></td>
+            <td th:text="${r.description}"></td>
+            <td>
+              <span class="badge-status"
+                    th:classappend="'badge-' + ${r.status.toLowerCase()}"
+                    th:text="${r.status}"></span>
+            </td>
+            <td th:text="${r.baggageClaimId}"></td>
+            <td th:text="${r.passengerId}"></td>
+            <td>
+              <span th:if="${r.itemId != null}" class="text-success fw-semibold" th:text="'#' + ${r.itemId}"></span>
+              <span th:if="${r.itemId == null}" class="text-muted">—</span>
+            </td>
+            <td>
+              <a th:href="@{/web/lost-and-found/{id}(id=${r.id})}" class="btn btn-sm btn-outline-primary">View</a>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+<div th:replace="~{layout :: scripts}"></div>
+</body>
+</html>

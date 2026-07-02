@@ -1,0 +1,177 @@
+.flight-card {
+    background: #fff;
+    border-radius: 14px;
+    padding: 1.5rem;
+    box-shadow: 0 4px 20px rgba(0, 0, 0, .06);
+    border: 1px solid #e2e8f0;
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+}
+
+.flight-card__header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 1rem;
+}
+
+.flight-card__eyebrow {
+    font-size: .7rem;
+    text-transform: uppercase;
+    letter-spacing: .08em;
+    color: #94a3b8;
+    margin: 0;
+    font-weight: 700;
+}
+
+.flight-card__route {
+    margin: .25rem 0 0;
+    font-size: 1.15rem;
+    font-weight: 700;
+    color: #0f172a;
+}
+
+.flight-card__state {
+    padding: .35rem .7rem;
+    border-radius: 999px;
+    font-size: .7rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: .05em;
+    white-space: nowrap;
+}
+
+.flight-card__state--state-scheduled { background: #e0e7ff; color: #4338ca; }
+.flight-card__state--state-boarding  { background: #fef3c7; color: #92400e; }
+.flight-card__state--state-flying    { background: #dbeafe; color: #1d4ed8; }
+.flight-card__state--state-arrived   { background: #dcfce7; color: #166534; }
+.flight-card__state--state-delayed   { background: #ffedd5; color: #c2410c; }
+.flight-card__state--state-cancelled { background: #fee2e2; color: #b91c1c; }
+.flight-card__state--state-default   { background: #f1f5f9; color: #475569; }
+
+.flight-card__grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: .5rem .75rem;
+}
+
+.flight-card__field {
+    display: flex;
+    flex-direction: column;
+    padding: .5rem .75rem;
+    background: #f8fafc;
+    border-radius: 8px;
+}
+
+.flight-card__label {
+    font-size: .68rem;
+    text-transform: uppercase;
+    letter-spacing: .06em;
+    color: #94a3b8;
+    font-weight: 600;
+}
+
+.flight-card__value {
+    font-size: .9rem;
+    color: #0f172a;
+    font-weight: 600;
+    margin-top: .2rem;
+}
+
+.flight-card__actions {
+    display: flex;
+    flex-direction: column;
+    gap: .5rem;
+    padding: .75rem;
+    background: #f8fafc;
+    border-radius: 10px;
+    border: 1px dashed #cbd5e1;
+}
+
+.flight-card__actions-title {
+    font-size: .68rem;
+    text-transform: uppercase;
+    letter-spacing: .06em;
+    color: #64748b;
+    font-weight: 700;
+    margin: 0;
+}
+
+.flight-card__actions-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: .4rem;
+}
+
+.flight-card__action {
+    flex: 1 1 auto;
+    min-width: 90px;
+    border: 1px solid #cbd5e1;
+    background: #fff;
+    color: #0f172a;
+    padding: .4rem .65rem;
+    border-radius: 6px;
+    font-size: .75rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background .15s ease, border-color .15s ease;
+}
+
+.flight-card__action:hover:not(:disabled) {
+    background: #2563eb;
+    border-color: #2563eb;
+    color: #fff;
+}
+
+.flight-card__action:disabled {
+    opacity: .5;
+    cursor: not-allowed;
+}
+
+.flight-card__footer {
+    display: flex;
+    justify-content: flex-end;
+}
+
+.flight-card__refresh {
+    display: inline-flex;
+    align-items: center;
+    gap: .4rem;
+    border: 1px solid #cbd5e1;
+    background: #fff;
+    color: #0f172a;
+    padding: .45rem .9rem;
+    border-radius: 8px;
+    font-size: .85rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background .15s ease;
+}
+
+.flight-card__refresh:hover:not(:disabled) {
+    background: #f1f5f9;
+}
+
+.flight-card__refresh:disabled {
+    opacity: .6;
+    cursor: not-allowed;
+}
+
+.flight-card__error {
+    margin: 0;
+    padding: .55rem .75rem;
+    background: #fee2e2;
+    color: #b91c1c;
+    border-radius: 8px;
+    font-size: .85rem;
+}
+
+.flight-card__spin {
+    animation: flight-card__spin 1s linear infinite;
+}
+
+@keyframes flight-card__spin {
+    from { transform: rotate(0deg); }
+    to { transform: rotate(360deg); }
+}

@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="en">
+<head th:replace="~{layout :: head('Passenger Detail')}"></head>
+<body>
+<nav th:replace="~{layout :: navbar}"></nav>
+
+<div class="page-header">
+  <div class="container">
+    <nav aria-label="breadcrumb">
+      <ol class="breadcrumb mb-2">
+        <li class="breadcrumb-item"><a th:href="@{/web/passengers}"><i class="bi bi-people me-1"></i>Passengers</a></li>
+        <li class="breadcrumb-item active" th:text="'Passenger #' + ${passenger?.id}">Passenger #1</li>
+      </ol>
+    </nav>
+    <h1>
+      <span class="page-title-icon" style="background:#fce7f3;">
+        <i class="bi bi-person" style="color:#db2777;"></i>
+      </span>
+      Passenger #<span th:text="${passenger?.id}">1</span>
+    </h1>
+  </div>
+</div>
+
+<div class="container pb-5" style="max-width:680px;">
+  <div th:replace="~{layout :: alerts}"></div>
+
+  <div th:if="${passenger != null}">
+    <!-- Profile -->
+    <div class="card mb-3">
+      <div class="card-header"><i class="bi bi-person-circle me-1"></i> Profile</div>
+      <div class="card-body p-4">
+        <div class="row g-3">
+          <div class="col-md-2">
+            <div class="form-section-title mt-0">ID</div>
+            <div style="font-weight:700;" th:text="'#' + ${passenger.id}">#1</div>
+          </div>
+          <div class="col-md-10">
+            <div class="form-section-title mt-0">Email</div>
+            <div th:text="${passenger.email} ?: '—'">passenger@email.com</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Travel documents -->
+    <div class="card mb-3">
+      <div class="card-header"><i class="bi bi-credit-card me-1"></i> Travel Documents</div>
+      <div class="card-body p-0">
+        <div th:if="${#lists.isEmpty(passenger.travelDocuments)}"
+             class="text-center text-muted py-4" style="font-size:.875rem;">
+          No travel documents registered.
+        </div>
+        <table th:if="${not #lists.isEmpty(passenger.travelDocuments)}"
+               class="table table-hover mb-0">
+          <thead>
+            <tr>
+              <th>Type</th>
+              <th>Document Number</th>
+              <th>Issue Country</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr th:each="doc : ${passenger.travelDocuments}">
+              <td><span class="badge bg-light text-dark border" th:text="${doc.type}">PASSPORT</span></td>
+              <td><code th:text="${doc.documentNumber}">AB123456</code></td>
+              <td th:text="${doc.issueCountry}">PT</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <a th:href="@{/web/passengers}" class="btn btn-outline-secondary btn-sm">
+      <i class="bi bi-arrow-left me-1"></i>Back to Passengers
+    </a>
+  </div>
+</div>
+
+<div th:replace="~{layout :: scripts}"></div>
+</body>
+</html>

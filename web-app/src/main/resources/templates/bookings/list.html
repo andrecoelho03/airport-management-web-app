@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="en">
+<head th:replace="~{layout :: head('Bookings')}"></head>
+<body>
+<nav th:replace="~{layout :: navbar}"></nav>
+
+<div class="page-header">
+  <div class="container">
+    <h1>
+      <span class="page-title-icon" style="background:#dcfce7;">
+        <i class="bi bi-ticket-perforated" style="color:#16a34a;"></i>
+      </span>
+      Bookings
+    </h1>
+  </div>
+</div>
+
+<div class="container pb-5">
+  <div th:replace="~{layout :: alerts}"></div>
+
+  <!-- Search -->
+  <div class="card mb-4">
+    <div class="card-header"><i class="bi bi-search me-1"></i> Search Bookings</div>
+    <div class="card-body p-3">
+      <form th:action="@{/web/bookings}" method="get" class="row g-2 align-items-end">
+        <div class="col-md-3">
+          <label class="form-label" style="font-size:.8rem;font-weight:600;color:#475569;">Reference</label>
+          <input type="text" name="bookingReference" class="form-control form-control-sm"
+                 th:value="${filter?.bookingReference}" placeholder="e.g. ABC123"/>
+        </div>
+        <div class="col-md-2">
+          <label class="form-label" style="font-size:.8rem;font-weight:600;color:#475569;">Passenger ID</label>
+          <input type="number" name="passengerId" class="form-control form-control-sm"
+                 th:value="${filter?.passengerId}" min="1"/>
+        </div>
+        <div class="col-md-2">
+          <label class="form-label" style="font-size:.8rem;font-weight:600;color:#475569;">Flight ID</label>
+          <input type="number" name="flightId" class="form-control form-control-sm"
+                 th:value="${filter?.flightId}" min="1"/>
+        </div>
+        <div class="col-md-2">
+          <label class="form-label" style="font-size:.8rem;font-weight:600;color:#475569;">Status</label>
+          <select name="status" class="form-select form-select-sm">
+            <option value="">All</option>
+            <option value="PENDING"    th:selected="${filter?.status == 'PENDING'}">Pending</option>
+            <option value="CONFIRMED"  th:selected="${filter?.status == 'CONFIRMED'}">Confirmed</option>
+            <option value="CANCELLED"  th:selected="${filter?.status == 'CANCELLED'}">Cancelled</option>
+          </select>
+        </div>
+        <div class="col-md-3 d-flex gap-2">
+          <button type="submit" class="btn btn-primary btn-sm flex-fill">
+            <i class="bi bi-search me-1"></i>Search
+          </button>
+          <a th:href="@{/web/bookings}" class="btn btn-outline-secondary btn-sm">Clear</a>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- New booking -->
+  <div th:if="${#lists.contains(currentRoles,'ROLE_PASSENGER') or #lists.contains(currentRoles,'ROLE_AIRPORT_ADMIN')}"
+       class="mb-3 text-end">
+    <a th:href="@{/web/bookings/new}" class="btn btn-primary btn-sm">
+      <i class="bi bi-plus-lg me-1"></i>New Booking
+    </a>
+  </div>
+
+  <!-- Table -->
+  <div class="card">
+    <div class="card-header"><i class="bi bi-list-ul me-1"></i> Results</div>
+    <div class="card-body p-0">
+      <div th:if="${bookings == null or #lists.isEmpty(bookings)}"
+           class="text-center text-muted py-5">
+        <i class="bi bi-ticket-perforated" style="font-size:2rem;opacity:.3;"></i>
+        <p class="mt-2 mb-0">No bookings found.</p>
+      </div>
+      <div th:if="${bookings != null and not #lists.isEmpty(bookings)}"
+           class="table-responsive">
+        <table class="table table-hover mb-0">
+          <thead>
+            <tr>
+              <th>Reference</th>
+              <th>Passenger ID</th>
+              <th>Flight ID</th>
+              <th>Tickets</th>
+              <th>Status</th>
+              <th></th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr th:each="b : ${bookings}">
+              <td><code th:text="${b.bookingReference}">ABC123</code></td>
+              <td th:text="${b.passengerId}">1</td>
+              <td th:text="${b.flightId}">1</td>
+              <td><span class="badge bg-secondary" th:text="${#lists.size(b.tickets)}">0</span></td>
+              <td>
+                <span th:classappend="'badge-' + ${#strings.toLowerCase(b.status)}" class="badge-status">
+                  <i class="bi bi-circle-fill" style="font-size:.45rem;"></i>
+                  <span th:text="${b.status}">CONFIRMED</span>
+                </span>
+              </td>
+              <td class="text-end">
+                <a th:href="@{/web/bookings/{id}(id=${b.id})}" class="btn btn-sm btn-outline-primary">
+                  <i class="bi bi-eye"></i>
+                </a>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div th:replace="~{layout :: scripts}"></div>
+</body>
+</html>

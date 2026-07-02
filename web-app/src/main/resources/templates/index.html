@@ -1,0 +1,252 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="en">
+<head th:replace="~{layout :: head('Home')}"></head>
+<body>
+<nav th:replace="~{layout :: navbar}"></nav>
+
+<!-- ── Hero ─────────────────────────────────────────────────── -->
+<div th:if="${currentUser == null}"
+     style="background:linear-gradient(135deg,#0f172a 0%,#1e3a5f 100%);min-height:calc(100vh - 64px);display:flex;align-items:center;">
+    <div class="container text-center py-5">
+        <div style="width:80px;height:80px;border-radius:20px;background:rgba(96,165,250,.15);display:inline-flex;align-items:center;justify-content:center;margin-bottom:1.5rem;border:1px solid rgba(96,165,250,.25);">
+            <i class="bi bi-airplane-engines-fill" style="font-size:2.2rem;color:#60a5fa;"></i>
+        </div>
+        <h1 style="color:#fff;font-size:2.5rem;font-weight:800;letter-spacing:-.5px;">Airport Management System</h1>
+        <p style="color:#94a3b8;font-size:1.1rem;max-width:480px;margin:.75rem auto 2rem;">
+            Flight operations, bookings, check-in and journey tracking — all in one place.
+        </p>
+        <a th:href="@{/login}"
+           class="btn btn-primary btn-lg"
+           style="padding:.75rem 2rem;font-size:1rem;border-radius:10px;">
+            <i class="bi bi-lock me-2"></i>Sign In to Continue
+        </a>
+    </div>
+</div>
+
+<!-- ── Dashboard ─────────────────────────────────────────────── -->
+<div th:if="${currentUser != null}" class="container py-4">
+
+    <div th:replace="~{layout :: alerts}"></div>
+
+    <!-- Welcome -->
+    <div class="mb-4 d-flex align-items-center gap-3">
+        <div style="width:52px;height:52px;border-radius:14px;background:#dbeafe;display:flex;align-items:center;justify-content:center;">
+            <i class="bi bi-person-fill" style="font-size:1.5rem;color:#2563eb;"></i>
+        </div>
+        <div>
+            <h1 style="font-size:1.4rem;font-weight:700;color:#0f172a;margin:0;">
+                Welcome back, <span th:text="${currentUser.username}">User</span>!
+            </h1>
+            <p class="text-muted mb-0" style="font-size:.875rem;">What would you like to do today?</p>
+        </div>
+    </div>
+
+    <!-- ── PASSENGER ───────────────────────────────── -->
+    <div th:if="${#lists.contains(currentRoles,'ROLE_PASSENGER')}">
+        <p class="form-section-title mt-0">Passenger Portal</p>
+        <div class="row g-3 mb-4">
+            <div class="col-md-4">
+                <a th:href="@{/web/flights}" class="text-decoration-none">
+                    <div class="stat-card h-100 d-flex align-items-center gap-3" style="transition:box-shadow .2s;" onmouseover="this.style.boxShadow='0 4px 20px rgba(37,99,235,.15)'" onmouseout="this.style.boxShadow='var(--card-shadow)'">
+                        <div class="stat-icon" style="background:#dbeafe;">
+                            <i class="bi bi-airplane" style="color:#2563eb;"></i>
+                        </div>
+                        <div>
+                            <div class="stat-value" style="font-size:1rem;font-weight:700;color:#0f172a;">Search Flights</div>
+                            <div class="stat-label">Find flights by origin, destination or date</div>
+                        </div>
+                        <i class="bi bi-chevron-right ms-auto text-muted"></i>
+                    </div>
+                </a>
+            </div>
+            <div class="col-md-4">
+                <a th:href="@{/web/bookings}" class="text-decoration-none">
+                    <div class="stat-card h-100 d-flex align-items-center gap-3" style="transition:box-shadow .2s;" onmouseover="this.style.boxShadow='0 4px 20px rgba(37,99,235,.15)'" onmouseout="this.style.boxShadow='var(--card-shadow)'">
+                        <div class="stat-icon" style="background:#dcfce7;">
+                            <i class="bi bi-ticket-perforated" style="color:#16a34a;"></i>
+                        </div>
+                        <div>
+                            <div class="stat-value" style="font-size:1rem;font-weight:700;color:#0f172a;">My Bookings</div>
+                            <div class="stat-label">View and manage your reservations</div>
+                        </div>
+                        <i class="bi bi-chevron-right ms-auto text-muted"></i>
+                    </div>
+                </a>
+            </div>
+            <div class="col-md-4">
+                <a th:href="@{/web/journeys}" class="text-decoration-none">
+                    <div class="stat-card h-100 d-flex align-items-center gap-3" style="transition:box-shadow .2s;" onmouseover="this.style.boxShadow='0 4px 20px rgba(37,99,235,.15)'" onmouseout="this.style.boxShadow='var(--card-shadow)'">
+                        <div class="stat-icon" style="background:#f3e8ff;">
+                            <i class="bi bi-map" style="color:#9333ea;"></i>
+                        </div>
+                        <div>
+                            <div class="stat-value" style="font-size:1rem;font-weight:700;color:#0f172a;">My Journeys</div>
+                            <div class="stat-label">Track current and past journeys</div>
+                        </div>
+                        <i class="bi bi-chevron-right ms-auto text-muted"></i>
+                    </div>
+                </a>
+            </div>
+        </div>
+        <div class="row g-3 mb-3">
+            <div class="col-md-4">
+                <a th:href="@{/web/lost-and-found}" class="text-decoration-none">
+                    <div class="stat-card h-100 d-flex align-items-center gap-3" style="transition:box-shadow .2s;" onmouseover="this.style.boxShadow='0 4px 20px rgba(37,99,235,.15)'" onmouseout="this.style.boxShadow='var(--card-shadow)'">
+                        <div class="stat-icon" style="background:#fef9c3;">
+                            <i class="bi bi-search-heart" style="color:#ca8a04;"></i>
+                        </div>
+                        <div>
+                            <div class="stat-value" style="font-size:1rem;font-weight:700;color:#0f172a;">Lost &amp; Found</div>
+                            <div class="stat-label">Report or track missing items</div>
+                        </div>
+                        <i class="bi bi-chevron-right ms-auto text-muted"></i>
+                    </div>
+                </a>
+            </div>
+        </div>
+        <a th:href="@{/web/bookings/new}" class="btn btn-primary">
+            <i class="bi bi-plus-lg me-1"></i>Book a Flight
+        </a>
+    </div>
+
+    <!-- ── AIRLINE_REP ─────────────────────────────── -->
+    <div th:if="${#lists.contains(currentRoles,'ROLE_AIRLINE_REP')}">
+        <p class="form-section-title mt-0">Airline Operations</p>
+        <div class="row g-3 mb-4">
+            <div class="col-md-5">
+                <div class="stat-card">
+                    <div class="d-flex align-items-center gap-3 mb-3">
+                        <div class="stat-icon" style="background:#dbeafe;">
+                            <i class="bi bi-airplane" style="color:#2563eb;"></i>
+                        </div>
+                        <div>
+                            <div style="font-weight:700;color:#0f172a;">Flights</div>
+                            <div class="stat-label">Manage your airline's flights</div>
+                        </div>
+                    </div>
+                    <div class="d-flex gap-2">
+                        <a th:href="@{/web/flights}" class="btn btn-outline-primary btn-sm flex-fill">
+                            <i class="bi bi-list-ul me-1"></i>View All
+                        </a>
+                        <a th:href="@{/web/flights/new}" class="btn btn-primary btn-sm flex-fill">
+                            <i class="bi bi-plus-lg me-1"></i>New Flight
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ── CHECKIN_AGENT ───────────────────────────── -->
+    <div th:if="${#lists.contains(currentRoles,'ROLE_CHECKIN_AGENT')}">
+        <p class="form-section-title mt-0">Check-in Operations</p>
+        <div class="row g-3 mb-4">
+            <div class="col-md-4">
+                <a th:href="@{/web/passengers}" class="text-decoration-none">
+                    <div class="stat-card h-100 d-flex align-items-center gap-3" style="transition:box-shadow .2s;" onmouseover="this.style.boxShadow='0 4px 20px rgba(37,99,235,.15)'" onmouseout="this.style.boxShadow='var(--card-shadow)'">
+                        <div class="stat-icon" style="background:#fce7f3;">
+                            <i class="bi bi-person-search" style="color:#db2777;"></i>
+                        </div>
+                        <div>
+                            <div style="font-weight:700;color:#0f172a;font-size:.95rem;">Look Up Passenger</div>
+                            <div class="stat-label">Search by email or document</div>
+                        </div>
+                        <i class="bi bi-chevron-right ms-auto text-muted"></i>
+                    </div>
+                </a>
+            </div>
+            <div class="col-md-4">
+                <a th:href="@{/web/bookings}" class="text-decoration-none">
+                    <div class="stat-card h-100 d-flex align-items-center gap-3" style="transition:box-shadow .2s;" onmouseover="this.style.boxShadow='0 4px 20px rgba(37,99,235,.15)'" onmouseout="this.style.boxShadow='var(--card-shadow)'">
+                        <div class="stat-icon" style="background:#fef9c3;">
+                            <i class="bi bi-clipboard-check" style="color:#ca8a04;"></i>
+                        </div>
+                        <div>
+                            <div style="font-weight:700;color:#0f172a;font-size:.95rem;">Manage Bookings</div>
+                            <div class="stat-label">Look up bookings and check-in</div>
+                        </div>
+                        <i class="bi bi-chevron-right ms-auto text-muted"></i>
+                    </div>
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <!-- ── AIRPORT_ADMIN ───────────────────────────── -->
+    <div th:if="${#lists.contains(currentRoles,'ROLE_AIRPORT_ADMIN')}">
+        <p class="form-section-title mt-0">Airport Administration</p>
+        <div class="row g-3 mb-4">
+            <div class="col-md-3">
+                <a th:href="@{/web/flights}" class="text-decoration-none">
+                    <div class="stat-card h-100 d-flex flex-column align-items-center text-center p-3" style="transition:box-shadow .2s;" onmouseover="this.style.boxShadow='0 4px 20px rgba(37,99,235,.15)'" onmouseout="this.style.boxShadow='var(--card-shadow)'">
+                        <div class="stat-icon mb-2" style="background:#dbeafe;"><i class="bi bi-airplane" style="color:#2563eb;"></i></div>
+                        <div style="font-weight:700;color:#0f172a;font-size:.9rem;">Flights</div>
+                        <div class="stat-label">Update operational status</div>
+                    </div>
+                </a>
+            </div>
+            <div class="col-md-3">
+                <a th:href="@{/web/passengers}" class="text-decoration-none">
+                    <div class="stat-card h-100 d-flex flex-column align-items-center text-center p-3" style="transition:box-shadow .2s;" onmouseover="this.style.boxShadow='0 4px 20px rgba(37,99,235,.15)'" onmouseout="this.style.boxShadow='var(--card-shadow)'">
+                        <div class="stat-icon mb-2" style="background:#fce7f3;"><i class="bi bi-people" style="color:#db2777;"></i></div>
+                        <div style="font-weight:700;color:#0f172a;font-size:.9rem;">Passengers</div>
+                        <div class="stat-label">Search & view profiles</div>
+                    </div>
+                </a>
+            </div>
+            <div class="col-md-3">
+                <a th:href="@{/web/bookings}" class="text-decoration-none">
+                    <div class="stat-card h-100 d-flex flex-column align-items-center text-center p-3" style="transition:box-shadow .2s;" onmouseover="this.style.boxShadow='0 4px 20px rgba(37,99,235,.15)'" onmouseout="this.style.boxShadow='var(--card-shadow)'">
+                        <div class="stat-icon mb-2" style="background:#dcfce7;"><i class="bi bi-ticket-perforated" style="color:#16a34a;"></i></div>
+                        <div style="font-weight:700;color:#0f172a;font-size:.9rem;">Bookings</div>
+                        <div class="stat-label">View all reservations</div>
+                    </div>
+                </a>
+            </div>
+            <div class="col-md-3">
+                <a th:href="@{/web/journeys}" class="text-decoration-none">
+                    <div class="stat-card h-100 d-flex flex-column align-items-center text-center p-3" style="transition:box-shadow .2s;" onmouseover="this.style.boxShadow='0 4px 20px rgba(37,99,235,.15)'" onmouseout="this.style.boxShadow='var(--card-shadow)'">
+                        <div class="stat-icon mb-2" style="background:#f3e8ff;"><i class="bi bi-map" style="color:#9333ea;"></i></div>
+                        <div style="font-weight:700;color:#0f172a;font-size:.9rem;">Journeys</div>
+                        <div class="stat-label">Monitor passenger states</div>
+                    </div>
+                </a>
+            </div>
+            <div class="col-md-3">
+                <a th:href="@{/web/lost-and-found}" class="text-decoration-none">
+                    <div class="stat-card h-100 d-flex flex-column align-items-center text-center p-3" style="transition:box-shadow .2s;" onmouseover="this.style.boxShadow='0 4px 20px rgba(37,99,235,.15)'" onmouseout="this.style.boxShadow='var(--card-shadow)'">
+                        <div class="stat-icon mb-2" style="background:#fef9c3;"><i class="bi bi-search-heart" style="color:#ca8a04;"></i></div>
+                        <div style="font-weight:700;color:#0f172a;font-size:.9rem;">Lost &amp; Found</div>
+                        <div class="stat-label">Manage recovery reports</div>
+                    </div>
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <!-- ── BAGGAGE_HANDLER ────────────────────────── -->
+    <div th:if="${#lists.contains(currentRoles,'ROLE_BAGGAGE_HANDLER')}">
+        <p class="form-section-title mt-0">Baggage Operations</p>
+        <div class="row g-3 mb-4">
+            <div class="col-md-4">
+                <a th:href="@{/web/lost-and-found}" class="text-decoration-none">
+                    <div class="stat-card h-100 d-flex align-items-center gap-3" style="transition:box-shadow .2s;" onmouseover="this.style.boxShadow='0 4px 20px rgba(37,99,235,.15)'" onmouseout="this.style.boxShadow='var(--card-shadow)'">
+                        <div class="stat-icon" style="background:#fef9c3;">
+                            <i class="bi bi-search-heart" style="color:#ca8a04;"></i>
+                        </div>
+                        <div>
+                            <div style="font-weight:700;color:#0f172a;font-size:.95rem;">Lost &amp; Found</div>
+                            <div class="stat-label">Look up reports &amp; match items</div>
+                        </div>
+                        <i class="bi bi-chevron-right ms-auto text-muted"></i>
+                    </div>
+                </a>
+            </div>
+        </div>
+    </div>
+
+</div>
+
+<div th:replace="~{layout :: scripts}"></div>
+</body>
+</html>

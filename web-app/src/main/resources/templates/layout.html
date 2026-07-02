@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="en">
+
+<!-- ================================================================
+     FRAGMENT: head(pageTitle)
+     ================================================================ -->
+<th:block th:fragment="head(pageTitle)">
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<title th:text="${pageTitle} + ' — AirportMS'">AirportMS</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css"/>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css"/>
+<style>
+  :root {
+    --card-shadow: 0 1px 4px rgba(0,0,0,.07), 0 2px 12px rgba(0,0,0,.06);
+    --radius: 12px;
+  }
+  body { background: #f8fafc; font-family: system-ui, -apple-system, sans-serif; }
+  .navbar-brand { font-weight: 800; letter-spacing: -.3px; }
+  .page-header {
+    background: #fff;
+    border-bottom: 1px solid #e2e8f0;
+    padding: 1.5rem 0 1.25rem;
+    margin-bottom: 1.75rem;
+  }
+  .page-header h1 {
+    font-size: 1.4rem; font-weight: 700; color: #0f172a;
+    margin: 0; display: flex; align-items: center; gap: .6rem;
+  }
+  .page-title-icon {
+    width: 36px; height: 36px; border-radius: 9px;
+    display: inline-flex; align-items: center; justify-content: center;
+    font-size: 1rem;
+  }
+  .breadcrumb { font-size: .8rem; margin-bottom: .4rem; }
+  .breadcrumb-item a { color: #2563eb; text-decoration: none; }
+  .form-section-title {
+    font-size: .7rem; font-weight: 700; text-transform: uppercase;
+    letter-spacing: .1em; color: #94a3b8; margin: 1.5rem 0 .75rem;
+  }
+  .stat-card {
+    background: #fff; border: 1px solid #e2e8f0;
+    border-radius: var(--radius); padding: 1.25rem;
+    box-shadow: var(--card-shadow);
+  }
+  .stat-icon {
+    width: 44px; height: 44px; border-radius: 11px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 1.2rem; flex-shrink: 0;
+  }
+  .stat-value { font-size: 1.6rem; font-weight: 700; color: #0f172a; line-height: 1.1; }
+  .stat-label { font-size: .78rem; color: #64748b; margin-top: .15rem; }
+  .card { border: 1px solid #e2e8f0; border-radius: var(--radius); box-shadow: var(--card-shadow); }
+  .card-header {
+    background: #f8fafc; border-bottom: 1px solid #e2e8f0;
+    padding: .85rem 1.25rem; font-weight: 600; font-size: .9rem; color: #475569;
+    border-radius: var(--radius) var(--radius) 0 0 !important;
+  }
+  .table th { font-size: .75rem; font-weight: 600; text-transform: uppercase;
+    letter-spacing: .06em; color: #64748b; background: #f8fafc; }
+  .badge-status {
+    display: inline-flex; align-items: center; gap: .3rem;
+    padding: .25rem .65rem; border-radius: 99px; font-size: .72rem; font-weight: 600;
+  }
+  .badge-scheduled  { background: #dbeafe; color: #1d4ed8; }
+  .badge-boarding   { background: #fef9c3; color: #92400e; }
+  .badge-in_flight  { background: #d1fae5; color: #065f46; }
+  .badge-arrived    { background: #f0fdf4; color: #15803d; }
+  .badge-cancelled  { background: #fee2e2; color: #b91c1c; }
+  .badge-delayed    { background: #ffedd5; color: #c2410c; }
+  .badge-confirmed  { background: #d1fae5; color: #065f46; }
+  .badge-pending    { background: #fef9c3; color: #92400e; }
+  .badge-checked_in { background: #dbeafe; color: #1d4ed8; }
+  .badge-on_board   { background: #f3e8ff; color: #7e22ce; }
+  .badge-in_transit { background: #d1fae5; color: #065f46; }
+  .badge-completed  { background: #f0fdf4; color: #15803d; }
+  .btn-primary { background: #2563eb; border-color: #2563eb; border-radius: 8px; }
+  .btn-primary:hover { background: #1d4ed8; border-color: #1d4ed8; }
+  .btn-outline-primary { border-color: #2563eb; color: #2563eb; border-radius: 8px; }
+  .btn-success { background: #16a34a; border-color: #16a34a; border-radius: 8px; }
+  .btn-danger  { background: #dc2626; border-color: #dc2626; border-radius: 8px; }
+  .btn-outline-secondary { border-radius: 8px; }
+  .form-control, .form-select { border-radius: 8px; border-color: #cbd5e1; }
+  .form-control:focus, .form-select:focus {
+    border-color: #2563eb; box-shadow: 0 0 0 3px rgba(37,99,235,.12);
+  }
+  .input-group-text { background: #f8fafc; border-color: #cbd5e1; }
+  .input-group .form-control { border-radius: 0 8px 8px 0 !important; }
+  .input-group .input-group-text { border-radius: 8px 0 0 8px !important; }
+</style>
+</th:block>
+
+<!-- ================================================================
+     FRAGMENT: navbar
+     ================================================================ -->
+<th:block th:fragment="navbar">
+<nav class="navbar navbar-expand-lg navbar-dark" style="background:#0f172a;padding:.6rem 0;">
+  <div class="container">
+    <a class="navbar-brand d-flex align-items-center gap-2" th:href="@{/}">
+      <i class="bi bi-airplane-engines-fill" style="color:#60a5fa;font-size:1.2rem;"></i>
+      AirportMS
+    </a>
+    <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navMain">
+      <span class="navbar-toggler-icon"></span>
+    </button>
+    <div class="collapse navbar-collapse" id="navMain">
+      <ul class="navbar-nav me-auto gap-1" th:if="${currentUser != null}">
+        <li class="nav-item">
+          <a class="nav-link" th:href="@{/web/flights}"><i class="bi bi-airplane me-1"></i>Flights</a>
+        </li>
+        <li class="nav-item"
+            th:if="${#lists.contains(currentRoles,'ROLE_PASSENGER') or #lists.contains(currentRoles,'ROLE_CHECKIN_AGENT') or #lists.contains(currentRoles,'ROLE_AIRPORT_ADMIN')}">
+          <a class="nav-link" th:href="@{/web/bookings}"><i class="bi bi-ticket-perforated me-1"></i>Bookings</a>
+        </li>
+        <li class="nav-item"
+            th:if="${#lists.contains(currentRoles,'ROLE_CHECKIN_AGENT') or #lists.contains(currentRoles,'ROLE_AIRPORT_ADMIN')}">
+          <a class="nav-link" th:href="@{/web/passengers}"><i class="bi bi-people me-1"></i>Passengers</a>
+        </li>
+        <li class="nav-item"
+            th:if="${#lists.contains(currentRoles,'ROLE_PASSENGER') or #lists.contains(currentRoles,'ROLE_AIRPORT_ADMIN')}">
+          <a class="nav-link" th:href="@{/web/journeys}"><i class="bi bi-map me-1"></i>Journeys</a>
+        </li>
+        <li class="nav-item"
+            th:if="${#lists.contains(currentRoles,'ROLE_PASSENGER')}">
+          <a class="nav-link" th:href="@{/web/profile}"><i class="bi bi-person-badge me-1"></i>My Profile</a>
+        </li>
+        <li class="nav-item"
+            th:if="${#lists.contains(currentRoles,'ROLE_PASSENGER') or #lists.contains(currentRoles,'ROLE_AIRPORT_ADMIN') or #lists.contains(currentRoles,'ROLE_BAGGAGE_HANDLER')}">
+          <a class="nav-link" th:href="@{/web/lost-and-found}"><i class="bi bi-search-heart me-1"></i>Lost &amp; Found</a>
+        </li>
+        <li class="nav-item"
+            th:if="${#lists.contains(currentRoles,'ROLE_BAGGAGE_HANDLER') or #lists.contains(currentRoles,'ROLE_AIRPORT_ADMIN')}">
+          <a class="nav-link" th:href="@{/web/items}"><i class="bi bi-luggage-fill me-1"></i>Items</a>
+        </li>
+      </ul>
+      <div class="d-flex align-items-center gap-3" th:if="${currentUser != null}">
+        <span style="color:#94a3b8;font-size:.8rem;">
+          <i class="bi bi-person-circle me-1"></i>
+          <span th:text="${currentUser.username}">user</span>
+        </span>
+        <form th:action="@{/logout}" method="post" class="mb-0">
+          <button type="submit" class="btn btn-sm"
+                  style="background:rgba(255,255,255,.08);color:#cbd5e1;border:1px solid rgba(255,255,255,.12);border-radius:8px;font-size:.8rem;padding:.25rem .75rem;">
+            <i class="bi bi-box-arrow-right me-1"></i>Logout
+          </button>
+        </form>
+      </div>
+      <a th:if="${currentUser == null}" th:href="@{/login}" class="btn btn-primary btn-sm">
+        <i class="bi bi-box-arrow-in-right me-1"></i>Sign In
+      </a>
+    </div>
+  </div>
+</nav>
+</th:block>
+
+<!-- ================================================================
+     FRAGMENT: alerts
+     ================================================================ -->
+<th:block th:fragment="alerts">
+<div th:if="${error != null}" class="alert alert-danger d-flex align-items-center gap-2 mb-3">
+  <i class="bi bi-exclamation-circle-fill"></i>
+  <span th:text="${error}">Error</span>
+</div>
+<div th:if="${success != null}" class="alert alert-success d-flex align-items-center gap-2 mb-3">
+  <i class="bi bi-check-circle-fill"></i>
+  <span th:text="${success}">Success</span>
+</div>
+</th:block>
+
+<!-- ================================================================
+     FRAGMENT: scripts
+     ================================================================ -->
+<th:block th:fragment="scripts">
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+</th:block>
+
+</html>

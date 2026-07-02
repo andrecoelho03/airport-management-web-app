@@ -1,0 +1,127 @@
+.journey-card {
+    background: #fff;
+    border-radius: 14px;
+    padding: 1.5rem;
+    box-shadow: 0 4px 20px rgba(0, 0, 0, .06);
+    border: 1px solid #e2e8f0;
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+}
+
+.journey-card__header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 1rem;
+}
+
+.journey-card__eyebrow {
+    font-size: .7rem;
+    text-transform: uppercase;
+    letter-spacing: .08em;
+    color: #94a3b8;
+    margin: 0;
+    font-weight: 700;
+}
+
+.journey-card__route {
+    margin: .25rem 0 0;
+    font-size: 1.25rem;
+    font-weight: 700;
+    color: #0f172a;
+}
+
+.journey-card__state {
+    padding: .35rem .7rem;
+    border-radius: 999px;
+    font-size: .7rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: .05em;
+    white-space: nowrap;
+}
+
+.journey-card__state--state-booked       { background: #e0e7ff; color: #4338ca; }
+.journey-card__state--state-checked-in   { background: #fef3c7; color: #92400e; }
+.journey-card__state--state-baggage      { background: #ffedd5; color: #c2410c; }
+.journey-card__state--state-flying       { background: #dbeafe; color: #1d4ed8; }
+.journey-card__state--state-arrived      { background: #dcfce7; color: #166534; }
+.journey-card__state--state-completed    { background: #e2e8f0; color: #334155; }
+.journey-card__state--state-default      { background: #f1f5f9; color: #475569; }
+
+.journey-card__grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: .5rem .75rem;
+}
+
+.journey-card__field {
+    display: flex;
+    flex-direction: column;
+    padding: .5rem .75rem;
+    background: #f8fafc;
+    border-radius: 8px;
+}
+
+.journey-card__label {
+    font-size: .68rem;
+    text-transform: uppercase;
+    letter-spacing: .06em;
+    color: #94a3b8;
+    font-weight: 600;
+}
+
+.journey-card__value {
+    font-size: .9rem;
+    color: #0f172a;
+    font-weight: 600;
+    margin-top: .2rem;
+}
+
+.journey-card__footer {
+    display: flex;
+    justify-content: flex-end;
+}
+
+.journey-card__refresh {
+    display: inline-flex;
+    align-items: center;
+    gap: .4rem;
+    border: 1px solid #cbd5e1;
+    background: #fff;
+    color: #0f172a;
+    padding: .45rem .9rem;
+    border-radius: 8px;
+    font-size: .85rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background .15s ease;
+}
+
+.journey-card__refresh:hover:not(:disabled) {
+    background: #f1f5f9;
+}
+
+.journey-card__refresh:disabled {
+    opacity: .6;
+    cursor: not-allowed;
+}
+
+.journey-card__error {
+    margin: 0;
+    padding: .55rem .75rem;
+    background: #fee2e2;
+    color: #b91c1c;
+    border-radius: 8px;
+    font-size: .85rem;
+}
+
+.journey-card__spin {
+    animation: journey-card__spin 1s linear infinite;
+}
+
+@keyframes journey-card__spin {
+    from { transform: rotate(0deg); }
+    to { transform: rotate(360deg); }
+}
